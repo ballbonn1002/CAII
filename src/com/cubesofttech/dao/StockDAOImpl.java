@@ -122,8 +122,11 @@ public class StockDAOImpl implements StockDAO {
             return null;
         }
         Session session = this.sessionFactory.getCurrentSession();
-        Query query = session.createQuery(
-                "from Stock where productId = :productId order by timeCreate desc, stockId desc");
+        // "ล่าสุด" = บันทึกหลังสุด (stock_id แบบตัวเลข) ไม่ใช่ time_create เพราะ time_create ของรายการรับเข้า
+        // คือวันที่ผู้ใช้เลือก (ย้อนหลังได้) ถ้าเรียงตามวันที่ reconcile ที่สะสมไว้จะตกหล่น
+        SQLQuery query = session.createSQLQuery(
+                "SELECT * FROM stock WHERE product_id = :productId ORDER BY CAST(stock_id AS UNSIGNED) DESC");
+        query.addEntity(Stock.class);
         query.setParameter("productId", productId.trim());
         // เอาแถวล่าสุดแถวเดียว กัน NonUniqueResultException
         query.setMaxResults(1);

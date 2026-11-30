@@ -5,6 +5,7 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
@@ -514,10 +515,10 @@ public class ProductAction extends ActionSupport {
             Map<String, Double> stockOnHandByParent = new HashMap<String, Double>();
             Map<String, Map<String, Double>> stockByParentWarehouse = new HashMap<String, Map<String, Double>>();
             List<Stock> stockRows = stockDAO.findByProductIds(stockFamilyIds);
-            Set<String> seenLatestSub = new HashSet<String>();
+            // แถว "ล่าสุด" ของแต่ละ sub product = stock_id ตัวเลขมากสุด (ลำดับที่บันทึก) ไม่ดูจาก time_create
+            // เพราะรับเข้าย้อนหลังได้ (หลักเดียวกับ StockDAO.findLatestByProductId)
+            Map<String, Stock> latestBySubId = new HashMap<String, Stock>();
             if (stockRows != null) {
-                // stockRows เรียง time_create desc, stock_id desc มาจาก DAO แล้ว -> แถวแรกที่เจอของแต่ละ
-                // sub product คือแถวล่าสุด (reconcile ล่าสุด) - seenLatestSub กันบวกซ้ำ
                 for (Stock row : stockRows) {
                     if (row == null || isBlank(row.getProductId())) {
                         continue;
@@ -525,10 +526,9 @@ public class ProductAction extends ActionSupport {
                     String subId = row.getProductId().trim();
                     String parentId = firstNonBlank(parentIdBySubId.get(subId), subId);
 
-                    if (seenLatestSub.add(subId)) {
-                        double reconcile = (row.getReconcile() != null) ? row.getReconcile().doubleValue() : 0d;
-                        Double cur = stockOnHandByParent.get(parentId);
-                        stockOnHandByParent.put(parentId, Double.valueOf((cur != null ? cur.doubleValue() : 0d) + reconcile));
+                    Stock latest = latestBySubId.get(subId);
+                    if (latest == null || stockSeq(row) > stockSeq(latest)) {
+                        latestBySubId.put(subId, row);
                     }
 
                     if (!isBlank(row.getWarehouseId())) {
@@ -543,6 +543,13 @@ public class ProductAction extends ActionSupport {
                         whMap.put(whKey, Double.valueOf((prev != null ? prev.doubleValue() : 0d) + amt));
                     }
                 }
+            }
+            for (Map.Entry<String, Stock> e : latestBySubId.entrySet()) {
+                String parentId = firstNonBlank(parentIdBySubId.get(e.getKey()), e.getKey());
+                Double reconcileVal = e.getValue().getReconcile();
+                double reconcile = (reconcileVal != null) ? reconcileVal.doubleValue() : 0d;
+                Double cur = stockOnHandByParent.get(parentId);
+                stockOnHandByParent.put(parentId, Double.valueOf((cur != null ? cur.doubleValue() : 0d) + reconcile));
             }
 
             double grandOnHand = 0d;
@@ -1741,7 +1748,11 @@ public class ProductAction extends ActionSupport {
             Map<String, String> whNameById = buildWarehouseNameMap(warehouses);
             Map<String, String> userNameById = buildUserDisplayMap(inRows);
 
-            List<Map<String, Object>> historiesIn = buildHistoriesIn(inRows, subNameById, whNameById, userNameById);
+            // stock.unit เก็บเป็น unit_id - หน่วยผูกกับตัวแม่ แปลงเป็นชื่อก่อนแสดง
+            Map<String, String> unitNameById = buildUnitNameMap(unitOfMeasureDAO.findByProductId(productIdStr));
+
+            List<Map<String, Object>> historiesIn = buildHistoriesIn(inRows, subNameById, whNameById, userNameById,
+                    unitNameById);
             if (historiesIn == null) {
                 historiesIn = new ArrayList<Map<String, Object>>();
             }
@@ -1874,9 +1885,10 @@ public class ProductAction extends ActionSupport {
             java.sql.Timestamp now = DateUtil.getCurrentTime();
             java.sql.Timestamp receiveTs = now;
             if (!isBlank(receiveDate)) {
-                Date parsed = DateUtil.stringToDate(receiveDate.trim(), "yyyy-MM-dd", Locale.ENGLISH);
+                // ต้องอ่านพร้อมเวลา - ถ้าใช้แค่ "yyyy-MM-dd" ส่วนเวลาจะถูกทิ้งโดยไม่แจ้ง error
+                Date parsed = DateUtil.stringToDate(receiveDate.trim(), "yyyy-MM-dd HH:mm", Locale.ENGLISH);
                 if (parsed != null) {
-                    receiveTs = new java.sql.Timestamp(parsed.getTime());
+                    receiveTs = withSecondsOf(parsed, now);
                 }
             }
 
@@ -2195,9 +2207,11 @@ public class ProductAction extends ActionSupport {
                 continue;
             }
             User user = userDAO.findById(userId);
-            String name = (user != null) ? firstNonBlank(user.getName(), user.getNameEN()) : null;
-            // แสดงเป็น "id - ชื่อ" ถ้าหาชื่อไม่เจอ ใช้ id เดี่ยว
-            map.put(userId, isBlank(name) ? userId : (userId + " - " + name));
+            String code = (user != null) ? trimToNull(user.getEmployeeId()) : null;
+            String name = (user != null) ? trimToNull(firstNonBlank(user.getNameEN(), user.getName())) : null;
+            // แสดงเป็น "employee_id - name_en" (ไม่มีรหัสพนักงานใช้ user id, ไม่มีชื่ออังกฤษใช้ชื่อไทย)
+            // ถ้าหาชื่อไม่เจอเลย ใช้ id เดี่ยว
+            map.put(userId, name == null ? userId : ((code != null ? code : userId) + " - " + name));
         }
         return map;
     }
@@ -2300,14 +2314,45 @@ public class ProductAction extends ActionSupport {
         return result;
     }
 
+    /** unit_id (string) -> ชื่อหน่วย */
+    private Map<String, String> buildUnitNameMap(List<UnitOfMeasure> units) {
+        Map<String, String> names = new HashMap<String, String>();
+        if (units == null) {
+            return names;
+        }
+        for (UnitOfMeasure u : units) {
+            if (u != null && u.getUnitId() != null && !isBlank(u.getUnitName())) {
+                names.put(String.valueOf(u.getUnitId()), u.getUnitName().trim());
+            }
+        }
+        return names;
+    }
+
+    /**
+     * ชื่อหน่วยจากค่าใน stock.unit
+     * หาไม่เจอ: ถ้าเป็นตัวเลข (unit_id ที่ไม่มีแล้ว) ไม่แสดงรหัสให้ผู้ใช้ / ถ้าเป็นข้อความอยู่แล้วแสดงตามนั้น
+     */
+    private String unitLabel(String stored, Map<String, String> unitNameById) {
+        if (isBlank(stored)) {
+            return "";
+        }
+        String key = stored.trim();
+        String name = (unitNameById != null) ? unitNameById.get(key) : null;
+        if (name != null) {
+            return name;
+        }
+        return key.matches("\\d+") ? "(ไม่พบหน่วย)" : key;
+    }
+
     /**
      * group แถว stock เป็น 1 การ์ดต่อ 1 ครั้งที่กด Add Stock (ไม่มีเอกสาร good_receipt ให้ group ตามแล้ว)
      * แถวที่มาจากการกด Add Stock ครั้งเดียวกันจะมี warehouseId/timeCreate/actionRef ตรงกันทุกแถวเสมอ
      * เพราะ stockAdd() คำนวณค่าพวกนี้ครั้งเดียวก่อน loop ต่อ sub product จึงใช้ 3 ค่านี้รวมกันเป็น key ได้
+     * และใส่ unit ใน key ด้วย: รับย้อนหลังวันเดียวกันได้เวลา 00:00 เหมือนกัน ห้ามบวกจำนวนต่างหน่วยเข้าด้วยกัน
      */
     private List<Map<String, Object>> buildHistoriesIn(List<Stock> stockRows,
             Map<String, String> subNameById, Map<String, String> whNameById,
-            Map<String, String> userNameById) {
+            Map<String, String> userNameById, Map<String, String> unitNameById) {
 
         // LinkedHashMap รักษาลำดับล่าสุดก่อน (rows เรียงมาจาก DAO แล้ว)
         Map<String, Map<String, Object>> byBatch = new LinkedHashMap<String, Map<String, Object>>();
@@ -2319,7 +2364,8 @@ public class ProductAction extends ActionSupport {
             if (row == null) {
                 continue;
             }
-            String batchKey = str(row.getWarehouseId()) + "|" + str(row.getTimeCreate()) + "|" + str(row.getActionRef());
+            String batchKey = str(row.getWarehouseId()) + "|" + str(row.getTimeCreate()) + "|" + str(row.getActionRef())
+                    + "|" + str(row.getUnit());
             Map<String, Object> entry = byBatch.get(batchKey);
             if (entry == null) {
                 entry = new HashMap<String, Object>();
@@ -2329,7 +2375,7 @@ public class ProductAction extends ActionSupport {
                 entry.put("user", resolveName(userNameById, userId));
                 String whKey = str(row.getWarehouseId());
                 entry.put("warehouse", resolveName(whNameById, whKey));
-                entry.put("unit", str(row.getUnit()));
+                entry.put("unit", unitLabel(row.getUnit(), unitNameById));
                 entry.put("details", new ArrayList<Map<String, Object>>());
                 entry.put("_total", Double.valueOf(0d));
                 byBatch.put(batchKey, entry);
@@ -2337,9 +2383,6 @@ public class ProductAction extends ActionSupport {
 
             double amt = (row.getAmountUnit() != null) ? row.getAmountUnit().doubleValue() : 0d;
             entry.put("_total", Double.valueOf(toDouble(entry.get("_total")) + amt));
-            if (isBlank(str(entry.get("unit"))) && !isBlank(str(row.getUnit()))) {
-                entry.put("unit", str(row.getUnit()));
-            }
 
             String subKey = str(row.getProductId());
             Map<String, Object> detail = new HashMap<String, Object>();
@@ -2495,7 +2538,7 @@ public class ProductAction extends ActionSupport {
     }
 
     /**
-     * map: sub product id -> ยอดคงเหลือจาก stock.reconcile (แถวล่าสุดตาม time_create)
+     * map: sub product id -> ยอดคงเหลือจาก stock.reconcile (แถวล่าสุดตามลำดับที่บันทึก)
      * ถ้าไม่มีความเคลื่อนไหวใน stock ให้เป็น 0
      */
     private Map<String, Double> buildReconcileBySubProduct(List<Product> subProducts) throws Exception {
@@ -2517,6 +2560,15 @@ public class ProductAction extends ActionSupport {
             map.put(key, Double.valueOf(reconcile));
         }
         return map;
+    }
+
+    /** stock_id เป็น varchar ตัวเลข ใช้บอกลำดับการบันทึก (ค่าที่ไม่ใช่ตัวเลข = เก่าสุด) */
+    private static long stockSeq(Stock row) {
+        try {
+            return Long.parseLong(row.getStockId().trim());
+        } catch (Exception e) {
+            return 0L;
+        }
     }
 
     /**
@@ -2594,6 +2646,21 @@ public class ProductAction extends ActionSupport {
     /** แสดงจำนวนแบบไม่มี .0 เกินจำเป็น และมี thousand separator */
     private String formatQty(double value) {
         return new DecimalFormat("#,##0.##").format(value);
+    }
+
+    /**
+     * วันเวลาที่ผู้ใช้เลือก (ละเอียดถึงนาที) + วินาทีจาก clock
+     * เติมวินาทีเพื่อไม่ให้การรับของคนละครั้งในนาทีเดียวกันถูกรวมเป็นการ์ดเดียวในหน้าประวัติ
+     * ตัดเศษมิลลิวินาทีทิ้ง เพราะ MySQL ปัดเศษขึ้นได้ ซึ่งตอนใกล้เที่ยงคืนจะข้ามไปวันถัดไป
+     */
+    private static java.sql.Timestamp withSecondsOf(Date chosen, Date clock) {
+        Calendar time = Calendar.getInstance();
+        time.setTime(clock);
+        Calendar result = Calendar.getInstance();
+        result.setTime(chosen);
+        result.set(Calendar.SECOND, time.get(Calendar.SECOND));
+        result.set(Calendar.MILLISECOND, 0);
+        return new java.sql.Timestamp(result.getTimeInMillis());
     }
 
     private String formatDateTime(Object value) {

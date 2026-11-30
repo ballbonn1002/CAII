@@ -155,7 +155,8 @@
 </div>
 
 <%-- ============ Modal: Add Stock (รับเข้าสต็อก / IN) ============ --%>
-<div class="modal fade" id="addStockModal" tabindex="-1" aria-hidden="true">
+<%-- data-bs-focus="false" : ไม่ให้ modal ดึง focus กลับ จะได้พิมพ์ชั่วโมง/นาทีในปฏิทิน (อยู่นอก modal) ได้ --%>
+<div class="modal fade" id="addStockModal" tabindex="-1" aria-hidden="true" data-bs-focus="false">
     <div class="modal-dialog modal-dialog-centered mw-650px">
         <div class="modal-content">
             <form id="addStockForm" method="POST" action="stock_add" class="form">
@@ -185,9 +186,9 @@
                                    class="form-control text-gray-700" placeholder="เช่น QR001" />
                         </div>
                         <div class="col-12 col-md-6">
-                            <label class="form-label fw-semibold text-gray-700" for="addStockDate">Date</label>
+                            <label class="form-label fw-semibold text-gray-700" for="addStockDate">Date &amp; Time</label>
                             <input type="text" id="addStockDate" name="receiveDate"
-                                   class="form-control text-gray-700" placeholder="Select date" />
+                                   class="form-control text-gray-700" placeholder="Select date and time" />
                         </div>
                         <div class="col-12 col-md-6">
                             <label class="form-label fw-semibold text-gray-700" for="addStockUnit">
@@ -262,13 +263,20 @@
                    .attr('data-kt-indicator', 'on');
         });
 
-        // ---- datepicker ของ addStockDate ใช้แพทเทิร์นเดียวกับหน้าอื่นในโปรเจกต์ (เช่น equipment_add.jsp) ----
-        // dateFormat = ค่าที่ submit จริง, altFormat = ค่าที่โชว์ให้ผู้ใช้เห็น (1 Jan 2026)
+        // ---- datetimepicker ของ addStockDate ----
+        // dateFormat = ค่าที่ submit จริง (stockAdd อ่านแบบ yyyy-MM-dd HH:mm), altFormat = ค่าที่โชว์ให้ผู้ใช้เห็น
         if (typeof flatpickr !== 'undefined') {
-            $('#addStockDate').flatpickr({
-                dateFormat: 'Y-m-d',
+            var addStockPicker = flatpickr(document.getElementById('addStockDate'), {
+                enableTime: true,
+                time_24hr: true,
+                dateFormat: 'Y-m-d H:i',
                 altInput: true,
-                altFormat: 'j M Y'
+                altFormat: 'j M Y H:i',
+                defaultDate: new Date()
+            });
+            // ตั้งเป็นวันเวลาปัจจุบันใหม่ทุกครั้งที่เปิดหน้าต่าง
+            $('#addStockModal').on('show.bs.modal', function () {
+                addStockPicker.setDate(new Date());
             });
         }
 
