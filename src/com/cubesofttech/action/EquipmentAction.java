@@ -380,7 +380,7 @@ public class EquipmentAction extends ActionSupport {
 			e.setProductId((productId != null && !productId.trim().isEmpty()) ? productId.trim() : null);
 			e.setWifiaddress(wifiaddress);
 			e.setLanaddress(lanaddress);
-			e.setUserCreate(user.getId());
+			e.setUserUpdate(user.getId());
 			e.setWindows(windows);
 			e.setDisplay(display);
 			
