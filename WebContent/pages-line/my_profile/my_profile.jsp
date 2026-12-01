@@ -127,7 +127,7 @@
 							<span class="fs-5">Total</span>
 						</div>
 					</div>
-					<a href="${ctx}/privilegePage" class="d-block text-center fs-5 fw-semibold text-white">Go to Redeem &gt;</a>
+					<%-- <a href="${ctx}/privilegePage" class="d-block text-center fs-5 fw-semibold text-white">Go to Redeem &gt;</a> --%>
 				</div>
 			</div>
 

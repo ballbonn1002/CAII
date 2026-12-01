@@ -637,6 +637,9 @@
 
 	<c:set var="currentYearInt"><%= java.time.Year.now().getValue() %></c:set>
 	<c:set var="startYearInt" value="${currentYearInt - 1}" />
+	<%-- พ.ย.-ธ.ค. ลาข้ามปีได้ เลยมีปีหน้าให้เลือกด้วย --%>
+	<c:set var="serverMonthInt"><%= java.time.LocalDate.now().getMonthValue() %></c:set>
+	<c:set var="endYearInt" value="${serverMonthInt >= 11 ? currentYearInt + 1 : currentYearInt}" />
 	<fmt:formatDate value="${startdate}" pattern="yyyy" var="selectedYear"/>
 	<div class="d-flex justify-content-between align-items-center mb-6 pt-6">
 		<h1 class="liff-page-title text-gray-700 mb-0">My Leave</h1>
@@ -645,8 +648,8 @@
 				${selectedYear}
 			</button>
 			<ul class="dropdown-menu dropdown-menu-end" aria-labelledby="yearFilterBtn">
-				<c:forEach var="i" begin="0" end="${currentYearInt - startYearInt}">
-					<c:set var="y" value="${currentYearInt - i}"/>
+				<c:forEach var="i" begin="0" end="${endYearInt - startYearInt}">
+					<c:set var="y" value="${endYearInt - i}"/>
 					<li><a class="dropdown-item ${selectedYear == y ? 'active' : ''}" href="javascript:void(0)" onclick="filterByYear(${y})">${y}</a></li>
 				</c:forEach>
 			</ul>
