@@ -928,6 +928,7 @@ function initHalfDay() {
 			$('#amount_sub_hidden').val(4);
 			$('#alert_time_to').text('')
 		}
+		$('#date_to').attr('placeholder', this.value == 0 ? 'DD MMM YYYY' : 'Same as Start Date');
 	});
 }
 </script>
@@ -1202,6 +1203,12 @@ $(() => {
 			let from = parseDateString($('#date_from').val());
 			let to = parseDateString($('#date_to').val());
 			let halfDay = $('#halfDay').val();
+
+			// ลาครึ่งวัน/กำหนดเวลา: End Date = Start Date แม้ End Date ยังว่าง
+			if (halfDay !== "0" && from) {
+				$('#date_to, #date_to_hidden').val($('#date_from').val());
+				to = from;
+			}
 
 			// วันที่ว่าง/ไม่ถูกต้อง (เช่นถูกเคลียร์ตอน from > to) -> ยังคำนวณไม่ได้
 			if (!from || !to) {

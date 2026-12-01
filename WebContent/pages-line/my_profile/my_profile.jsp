@@ -61,8 +61,8 @@
 			</div>
 			<button type="button" id="btnProfileDetail" class="btn p-0 border-0 flex-shrink-0" aria-label="Profile detail">
 				<c:choose>
-					<c:when test="${not empty userImgPath}">
-						<img src="${fn:escapeXml(userImgPath)}" alt="${fn:escapeXml(displayName)}" class="liff-profile-avatar" onerror="this.nextElementSibling.classList.remove('d-none'); this.remove();">
+					<c:when test="${not empty requestScope.userImgPath}">
+						<img src="${fn:escapeXml(requestScope.userImgPath)}" alt="${fn:escapeXml(displayName)}" class="liff-profile-avatar" onerror="this.nextElementSibling.classList.remove('d-none'); this.remove();">
 						<span class="liff-profile-avatar liff-profile-initial d-none">${fn:escapeXml(fn:toUpperCase(fn:substring(displayName, 0, 1)))}</span>
 					</c:when>
 					<c:otherwise>
@@ -219,8 +219,8 @@
 						</div>
 					</div>
 					<c:choose>
-						<c:when test="${not empty userImgPath}">
-							<img src="${fn:escapeXml(userImgPath)}" alt="${fn:escapeXml(displayName)}" class="liff-profile-avatar liff-profile-avatar-lg flex-shrink-0" onerror="this.nextElementSibling.classList.remove('d-none'); this.remove();">
+						<c:when test="${not empty requestScope.userImgPath}">
+							<img src="${fn:escapeXml(requestScope.userImgPath)}" alt="${fn:escapeXml(displayName)}" class="liff-profile-avatar liff-profile-avatar-lg flex-shrink-0" onerror="this.nextElementSibling.classList.remove('d-none'); this.remove();">
 							<span class="liff-profile-avatar liff-profile-avatar-lg liff-profile-initial flex-shrink-0 d-none">${fn:escapeXml(fn:toUpperCase(fn:substring(displayName, 0, 1)))}</span>
 						</c:when>
 						<c:otherwise>

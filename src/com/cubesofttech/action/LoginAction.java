@@ -190,6 +190,9 @@ public class LoginAction extends ActionSupport {
 
 			// validate old logic
 			if (!loginSuccess) {
+				if (username != null) {
+					username = username.trim().toLowerCase();
+				}
 				user = userDAO.findById(username);
 				String md5Password = loginService.generateMD5(password);
 				List<Map<String, Object>> userActive = userDAO.UserEnable(userlogin);
