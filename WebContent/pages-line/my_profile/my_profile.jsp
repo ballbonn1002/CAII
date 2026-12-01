@@ -10,10 +10,10 @@
 
 <div class="liff-shell">
 <style>
-.liff-home { --liff-home-abstract-opacity: .35; margin: calc(-1 * env(safe-area-inset-top, 0px)) calc(50% - min(50vw, 240px)) 0; container-type: inline-size; }
+.liff-home { --liff-home-abstract-opacity: .35; margin: calc(-1 * env(safe-area-inset-top, 0px)) calc(50% - min(50vw, 240px) - 1px) 0; container-type: inline-size; }
 #profileDetail.liff-home { --liff-home-abstract-opacity: .2; }
 .liff-home-head { position: relative; isolation: isolate; overflow: hidden; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: calc(2rem + max(44px, env(safe-area-inset-top, 0px))) 19.5px calc(1.875rem + 32px); color: #071437; background: linear-gradient(119deg, #FCE8E9 30%, #D9232E 100%); }
-.liff-home-head::before { content: ""; position: absolute; top: -227px; top: calc(100cqw * -227 / 393); right: 1px; bottom: 0; left: 0; z-index: -1; pointer-events: none; background: url('${ctx}/assets/media/svg/shapes/abstract-5.svg') center top / 151% auto no-repeat; opacity: var(--liff-home-abstract-opacity); }
+.liff-home-head::before { content: ""; position: absolute; top: -227px; top: calc(100cqw * -227 / 393); right: 0; bottom: 0; left: 0; z-index: -1; pointer-events: none; background: url('${ctx}/assets/media/svg/shapes/abstract-5.svg') center top / 151% auto no-repeat; opacity: var(--liff-home-abstract-opacity); }
 .liff-profile-head::before { top: -158px; right: -20px; left: -8px; top: calc(100cqw * -158 / 393); right: calc(100cqw * -20 / 393); left: calc(100cqw * -8 / 393); }
 .liff-profile-head { flex-direction: column; align-items: stretch; background: linear-gradient(151deg, #B91F28 20%, #D9232E 40%, #D9232E 65%, #FCE8E9 100%); }
 #btnProfileBack.liff-back-btn { background: transparent; border-color: transparent; }
@@ -41,6 +41,10 @@
 .liff-news-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; line-height: 1.4; min-height: 2.8em; }
 .liff-news-carousel .carousel-indicators [data-bs-target] { width: 8px; height: 8px; margin: 0 4px; border: 0; border-radius: 4px; background-color: var(--bs-red); transition: width .3s ease, opacity .3s ease; }
 .liff-news-carousel .carousel-indicators .active { width: 24px; }
+.liff-news-carousel .carousel-inner { padding-top: 6px; margin-top: -6px; }
+.liff-news-carousel .liff-home-card { transition: transform .3s cubic-bezier(0.4, 0, 0.2, 1); }
+.liff-news-carousel .liff-home-card.is-pressed { transform: translateY(-6px); }
+.liff-news-carousel .liff-home-card.is-pressed .liff-news-title { color: var(--bs-red) !important; }
 </style>
 
 	<!-- หน้า Home -->
@@ -360,9 +364,9 @@
 									<div id="confirmNewPwError" class="text-danger fs-7 fw-medium d-none mt-2">The password is incorrect. Please enter it again.</div>
 
 									<p id="pwPattern" class="fs-7 fw-normal text-muted mt-3 mb-5">Password must be at least 6 character.</p>
-									<div class="d-flex gap-3">
-										<button type="button" onclick="confirmLeaveForm()" class="btn btn-light fw-medium flex-grow-1">Cancel</button>
-										<button type="button" id="btnUpdatePassword" onclick="validatePassword()" class="btn btn-success fw-medium flex-grow-1" disabled>Update Password</button>
+									<div class="liff-submit-bar mt-0">
+										<button type="button" onclick="confirmLeaveForm()" class="btn btn-light fw-medium">Cancel</button>
+										<button type="button" id="btnUpdatePassword" onclick="validatePassword()" class="btn btn-success fw-medium" disabled>Update Password</button>
 									</div>
 								</form>
 							</div>
@@ -378,9 +382,9 @@
 										<jsp:param name="editable" value="true" />
 										<jsp:param name="idPrefix" value="securitySig" />
 									</jsp:include>
-									<div class="d-flex gap-3">
-										<button type="button" id="btnCancelSignature" class="btn btn-light fw-medium flex-grow-1 ${empty imgPathSignature ? 'd-none' : ''}">Cancel</button>
-										<button type="button" id="btnSaveSignature" class="btn btn-success fw-medium flex-grow-1" disabled>Save Signature</button>
+									<div class="liff-submit-bar mt-0">
+										<button type="button" id="btnCancelSignature" class="btn btn-light fw-medium ${empty imgPathSignature ? 'd-none' : ''}">Cancel</button>
+										<button type="button" id="btnSaveSignature" class="btn btn-success fw-medium" disabled>Save Signature</button>
 									</div>
 								</div>
 							</div>
@@ -464,6 +468,7 @@
 
 	var newsCarousel = document.getElementById('newsCarousel');
 	if (newsCarousel) bootstrap.Carousel.getOrCreateInstance(newsCarousel, { interval: false, touch: true });
+	$('#newsCarousel').on('click', '.liff-home-card', function () { $(this).addClass('is-pressed'); });
 
 	function showMain(show) {
 		$('#profileMain').toggleClass('d-none', !show);
@@ -505,7 +510,10 @@
 	});
 
 	window.addEventListener('pageshow', function (e) {
-		if (e.persisted) liffHideLoading();
+		if (e.persisted) {
+			liffHideLoading();
+			$('#newsCarousel .is-pressed').removeClass('is-pressed');
+		}
 	});
 
 	var hasSignature = ${not empty imgPathSignature ? 'true' : 'false'};
