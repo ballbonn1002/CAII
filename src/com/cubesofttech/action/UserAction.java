@@ -1817,7 +1817,7 @@ public class UserAction extends ActionSupport {
 				u.setCitizenId(this.user_citizenId);
 				u.setPassportId(this.user_passportId);
 				u.setEmail(this.user_email);
-				u.setLine_id(this.user_line_id);
+				//u.setLine_id(this.user_line_id);
 				u.setPhonenum(this.user_phonenum);
 				u.setAddress(this.user_address);
 				u.setEmergContact(this.user_emergContact);
