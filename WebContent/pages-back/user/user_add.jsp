@@ -669,9 +669,14 @@
             val = val.replace(/^[^A-Za-z]+/, '');
         }
 
-        val = val.replace(/[^A-Za-z.]/g, '');
+        val = val.replace(/[^A-Za-z.]/g, '').toLowerCase();
 
-        this.value = val;
+        if (this.value !== val) {
+            // คงตำแหน่ง cursor ไว้ ไม่ให้กระโดดไปท้ายช่องตอนแก้กลางคำ
+            const pos = this.selectionStart;
+            this.value = val;
+            this.setSelectionRange(pos, pos);
+        }
     });
 
 
