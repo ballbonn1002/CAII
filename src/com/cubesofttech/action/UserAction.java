@@ -1132,6 +1132,11 @@ public class UserAction extends ActionSupport {
 			User ur = (User) request.getSession().getAttribute("onlineUser");
 			String logonUser = ur.getId();
 
+			// บังคับ userId เป็นพิมพ์เล็กก่อนนำไปใช้ (แนบไฟล์ / บันทึกลง DB)
+			if (user.getId() != null) {
+				user.setId(user.getId().trim().toLowerCase(Locale.ENGLISH));
+			}
+
 			List<Map<String, Object>> departmentList = departmentDAO.sequense();
 			request.setAttribute("departmentList", departmentList);
 			List<Map<String, Object>> positionList = positionDAO.sequense();
