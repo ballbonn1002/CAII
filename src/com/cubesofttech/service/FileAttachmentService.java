@@ -62,6 +62,11 @@ public class FileAttachmentService {
         // ดึง max id ครั้งเดียวแล้ว running เอง กัน N+1 query
         int nextId = safeInt(fileUploadDAO.getMaxId());
         String uploadDir = ensureTrailingSlash(serverRealPath) + UPLOAD_SUBDIR;
+        // FileUtil.upload สร้างให้แค่โฟลเดอร์ upload/ ต้องสร้าง upload/<page>/ เอง ไม่งั้นโมดูลใหม่เขียนไฟล์ไม่ได้
+        File pageDir = new File(uploadDir, page);
+        if (!pageDir.isDirectory() && !pageDir.mkdirs()) {
+            log.warn("attach: cannot create upload folder " + pageDir.getAbsolutePath());
+        }
 
         for (int i = 0; i < files.size(); i++) {
             File file = files.get(i);

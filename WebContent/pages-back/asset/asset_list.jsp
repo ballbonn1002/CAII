@@ -26,7 +26,7 @@
             <div id="kt_app_content_container" class="app-container container-fluid">
 
                 <c:if test="${not empty flash}">
-                    <div class="alert alert-${flash.type == 'success' ? 'success' : 'danger'} d-flex align-items-center mb-6" role="alert">
+                    <div class="alert alert-${flash.type == 'success' or flash.type == 'warning' ? flash.type : 'danger'} d-flex align-items-center mb-6" role="alert">
                         <div class="fs-6"><c:out value="${flash.message}" /></div>
                     </div>
                 </c:if>

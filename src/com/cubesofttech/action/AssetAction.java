@@ -357,18 +357,30 @@ public class AssetAction extends ActionSupport {
                 assetDAO.save(asset); // ได้ asset_id จาก AUTO_INCREMENT ก่อน แล้วค่อยแนบรูปด้วย id นี้
             }
 
+            // อัปโหลดรูปพลาดไม่ให้ทั้งการบันทึกล้ม (ชิ้นใหม่ถูกสร้างไปแล้ว ถ้าตอบ error ผู้ใช้จะกดสร้างซ้ำ)
+            boolean imageFailed = false;
             if (image != null) {
-                List<FileUpload> saved = fileAttachmentService.attach(
-                        Arrays.asList(image), Arrays.asList(imageFileName), UPLOAD_PAGE,
-                        String.valueOf(asset.getAssetId()), user.getId(),
-                        request.getServletContext().getRealPath("/"));
-                if (saved != null && !saved.isEmpty() && saved.get(0) != null) {
-                    asset.setImage(saved.get(0).getPath());
+                try {
+                    List<FileUpload> saved = fileAttachmentService.attach(
+                            Arrays.asList(image), Arrays.asList(imageFileName), UPLOAD_PAGE,
+                            String.valueOf(asset.getAssetId()), user.getId(),
+                            request.getServletContext().getRealPath("/"));
+                    if (saved != null && !saved.isEmpty() && saved.get(0) != null) {
+                        asset.setImage(saved.get(0).getPath());
+                    }
+                } catch (Exception ex) {
+                    log.error("assetSave: image upload failed, assetId=" + asset.getAssetId(), ex);
+                    imageFailed = true;
                 }
             }
             assetDAO.update(asset);
 
-            setFlash("success", (isNew ? "เพิ่ม " : "บันทึก ") + asset.getItemNo() + " เรียบร้อย");
+            String done = (isNew ? "เพิ่ม " : "บันทึก ") + asset.getItemNo();
+            if (imageFailed) {
+                setFlash("warning", done + " แล้ว แต่อัปโหลดรูปไม่สำเร็จ ลองแนบรูปใหม่ในหน้ารายละเอียด");
+            } else {
+                setFlash("success", done + " เรียบร้อย");
+            }
             return SUCCESS;
         } catch (Exception e) {
             log.error("assetSave failed, assetId=" + assetId, e);
@@ -602,7 +614,8 @@ public class AssetAction extends ActionSupport {
     /** ประวัติการย้ายของชิ้นนี้ เรียงล่าสุดก่อน (ชื่อผู้ย้ายหาไม่เจอก็ใช้รหัสผู้ใช้แทน) */
     private List<Map<String, Object>> buildMoveHistory(Integer assetIdVal, Map<Long, Warehouse> warehouseById) throws Exception {
         List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
-        SimpleDateFormat fmt = new SimpleDateFormat("dd MMM yyyy HH:mm", Locale.ENGLISH);
+        // รูปแบบวันที่เดียวกับประวัติในหน้า Equipment
+        SimpleDateFormat fmt = new SimpleDateFormat("d MMMM yyyy, HH:mm", Locale.ENGLISH);
         Map<String, String> userNames = new HashMap<String, String>();
         for (AssetLog m : assetLogDAO.findByAssetId(assetIdVal)) {
             if (m == null) {
