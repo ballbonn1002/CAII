@@ -41,9 +41,9 @@
 html, body {
 	max-width: 100%;
 	overflow-x: hidden;             /* กันเลื่อนลากแกน X โผล่ขอบจอ */
+	overscroll-behavior-y: none;    /* กัน pull-to-refresh / bounce ของ webview */
 }
 body {
-	overscroll-behavior-y: contain; /* กัน pull-to-refresh / bounce ของ webview */
 	-webkit-tap-highlight-color: transparent; /* กันไฮไลต์ฟ้าตอนแตะปุ่มบน Android */
 	padding-top: env(safe-area-inset-top); /* เผื่อ notch/status bar เวลาเปิดแบบ full-screen */
 	font-family: 'IBM Plex Sans Thai', Helvetica, Arial, sans-serif;

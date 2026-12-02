@@ -12,7 +12,7 @@
 <style>
 .liff-home { --liff-home-abstract-opacity: .35; margin: calc(-1 * env(safe-area-inset-top, 0px)) calc(50% - min(50vw, 240px) - 1px) 0; container-type: inline-size; }
 #profileDetail.liff-home { --liff-home-abstract-opacity: .2; }
-.liff-home-head { position: relative; isolation: isolate; overflow: hidden; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: calc(2rem + max(44px, env(safe-area-inset-top, 0px))) 19.5px calc(1.875rem + 32px); color: #071437; background: linear-gradient(119deg, #FCE8E9 30%, #D9232E 100%); }
+.liff-home-head { position: relative; isolation: isolate; overflow: hidden; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: calc(2rem + max(22px, env(safe-area-inset-top, 0px))) 19.5px calc(1.875rem + 32px); color: #071437; background: linear-gradient(119deg, #FCE8E9 30%, #D9232E 100%); }
 .liff-home-head::before { content: ""; position: absolute; top: -227px; top: calc(100cqw * -227 / 393); right: 0; bottom: 0; left: 0; z-index: -1; pointer-events: none; background: url('${ctx}/assets/media/svg/shapes/abstract-5.svg') center top / 151% auto no-repeat; opacity: var(--liff-home-abstract-opacity); }
 .liff-profile-head::before { top: -158px; right: -20px; left: -8px; top: calc(100cqw * -158 / 393); right: calc(100cqw * -20 / 393); left: calc(100cqw * -8 / 393); }
 .liff-profile-head { flex-direction: column; align-items: stretch; background: linear-gradient(151deg, #B91F28 20%, #D9232E 40%, #D9232E 65%, #FCE8E9 100%); }
@@ -150,7 +150,7 @@
 			</c:forEach>
 			<c:if test="${newsCount > 0}">
 					<div class="d-flex justify-content-between align-items-center">
-						<span class="d-flex align-items-center gap-2 fs-1 fw-bold lh-1 text-gray-800"><i class="ki-duotone ki-satellite fs-2 text-danger"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span><span class="path5"></span><span class="path6"></span></i>News</span>
+						<span class="d-flex align-items-center gap-2 fs-1 fw-bold lh-1 text-gray-800"><i class="ki-duotone ki-notification-status fs-2 text-danger"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></i>Announcement</span>
 					</div>
 					<div id="newsCarousel" class="carousel slide liff-news-carousel" data-bs-touch="true" data-bs-interval="false">
 						<div class="carousel-inner">
