@@ -987,26 +987,36 @@ body { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
 
 <%-- Note: line_profile: not now --%>
 <nav class="liff-nav">
-	<a href="line_check_in_out" data-route="line_check_in_out">
-		<i class="ki-duotone ki-time"><span class="path1"></span><span class="path2"></span></i>
-		<span>IN/OUT</span>
-	</a>
-	<a href="line_Calendar_Checklist" data-route="line_Calendar_Checklist">
-		<i class="ki-duotone ki-calendar-tick"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span><span class="path5"></span><span class="path6"></span></i>
-		<span>Check List</span>
-	</a>
-	<a href="line_my_profile" data-route="line_my_profile,line_cubeTokenRankingPage">
-		<i class="ki-duotone ki-cube-2"><span class="path1"></span><span class="path2"></span><span class="path3"></span></i>
-		<span>Home</span>
-	</a>
-	<a href="line_new_myleave_list?Id=${onlineUser.id}" data-route="line_new_myleave_list" data-loading-now>
-		<i class="ki-duotone ki-pulse"><span class="path1"></span><span class="path2"></span></i>
-		<span>Leave</span>
-	</a>
-	<a href="line_my_travel" data-route="line_my_travel">
-		<i class="ki-duotone ki-delivery-time"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span><span class="path5"></span></i>
-		<span>Travel</span>
-	</a>
+	<perm:permission object="line.checkin.view">
+		<a href="line_check_in_out" data-route="line_check_in_out">
+			<i class="ki-duotone ki-time"><span class="path1"></span><span class="path2"></span></i>
+			<span>IN/OUT</span>
+		</a>
+	</perm:permission>
+	<perm:permission object="line.checklist.view">
+		<a href="line_Calendar_Checklist" data-route="line_Calendar_Checklist">
+			<i class="ki-duotone ki-calendar-tick"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span><span class="path5"></span><span class="path6"></span></i>
+			<span>Check List</span>
+		</a>
+	</perm:permission>
+	<perm:permission object="line.home.view">
+		<a href="line_my_profile" data-route="line_my_profile,line_cubeTokenRankingPage">
+			<i class="ki-duotone ki-cube-2"><span class="path1"></span><span class="path2"></span><span class="path3"></span></i>
+			<span>Home</span>
+		</a>
+	</perm:permission>
+	<perm:permission object="line.leave.view">
+		<a href="line_new_myleave_list?Id=${onlineUser.id}" data-route="line_new_myleave_list" data-loading-now>
+			<i class="ki-duotone ki-pulse"><span class="path1"></span><span class="path2"></span></i>
+			<span>Leave</span>
+		</a>
+	</perm:permission>
+	<perm:permission object="line.travel.view">
+		<a href="line_my_travel" data-route="line_my_travel">
+			<i class="ki-duotone ki-delivery-time"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span><span class="path5"></span></i>
+			<span>Travel</span>
+		</a>
+	</perm:permission>
 </nav>
 <div id="liffNavOverlay" class="liff-loading-overlay liff-loading-delayed" style="z-index:99;">
 	<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>

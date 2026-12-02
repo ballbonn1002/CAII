@@ -7,6 +7,9 @@
 
 <c:set var="now" value="<%=new java.util.Date()%>" />
 <fmt:formatDate type="date" value="${now}" pattern="dd-MM-yyyy" var="lastday" />
+<%-- Server month 1-12 : show checkbox ลาปีหน้า only in Nov, Dec --%>
+<c:set var="serverMonth" value="${now.month + 1}" />
+<c:set var="showNextYearLeave" value="${serverMonth == 11 || serverMonth == 12}" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/compressorjs/1.2.1/compressor.min.js"></script>
 
 <%-- ===== OLD: desktop-clone content (commented out) =====
@@ -515,7 +518,16 @@
 #leaveTypes { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .liff-upload-badge { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 10px; margin-left: auto; width: 84px; height: 24px; padding: 0 8px; border-radius: 5.53px; opacity: 1; background: var(--bs-primary-bg-subtle); color: var(--bs-primary); font-weight: 600; font-size: 12px; white-space: nowrap; cursor: pointer; }
 .liff-upload-badge i { color: var(--bs-primary); }
-#alert_evidence:empty, #filePreviewContainer:empty, #exitingFilePreviewContainer:empty { margin: 0 !important; }</style>
+#alert_evidence:empty, #filePreviewContainer:empty, #exitingFilePreviewContainer:empty { margin: 0 !important; }
+/* ปีที่ลา (พ.ย.-ธ.ค.): ปุ่มปีนี้/ปีหน้า สั่ง checkbox #nextYearLeave */
+.liff-year-seg { display: inline-flex; gap: 3px; padding: 3px; border-radius: 9px; background: var(--bs-gray-100); }
+.liff-year-btn { min-width: 64px; height: 34px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--bs-gray-700); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.liff-year-btn[aria-pressed="true"] { background: var(--bs-primary); color: #fff; }
+.liff-year-seg.is-locked .liff-year-btn[aria-pressed="true"] { background: var(--bs-gray-400); }
+.liff-year-btn:disabled { cursor: default; }
+@media (max-width: 374.98px) {
+	.liff-year-btn { min-width: 56px; font-size: 12.5px; }
+}</style>
 
 <div class="liff-shell">
 
@@ -600,18 +612,6 @@
 		</div>
 		<input type="hidden" name="status_hidden" id="status_hidden">
 
-		<!-- LIFF ยกเลิกการลาข้ามปี ซ่อน checkbox ไว้ให้ script legacy ใช้ต่อ -->
-		<div class="d-none">
-			<div class="mb-6" id="nextYearLeaveContainer">
-				<div class="form-check form-check-custom form-check-solid">
-					<input class="form-check-input me-3" type="checkbox" id="nextYearLeave" name="nextYearLeave" value="1" />
-					<label class="form-check-label" for="nextYearLeave">
-						<div class="fw-bold fs-6 text-primary">เลือกวันลาปีหน้า</div>
-					</label>
-				</div>
-			</div>
-		</div>
-
 		<!-- DDL User: ซ่อน แต่ต้องมีใน DOM เพราะ userOnChange() อ่านค่า -->
 		<div class="mb-6 liff-select-hidden">
 			<select id="user" name="user" class="form-select liff-input-underline" onchange="userOnChange()" disabled required>
@@ -622,6 +622,20 @@
 		</div>
 		<input hidden name="user_hidden" id="user_hidden" type="text">
 		<input hidden name="leaveId_hidden" id="leaveId_hidden" type="text">
+
+		<!-- Next Year Leave-->
+		<%-- render only month nov or dec (server time) --%>
+		<c:if test="${showNextYearLeave}">
+		<div class="liff-field-row mb-6" id="nextYearLeaveContainer">
+			<span class="liff-field-label" id="leaveYearLabel">Leave year <span class="text-danger">*</span></span>
+			<div class="liff-year-seg ms-auto" role="group" aria-labelledby="leaveYearLabel">
+				<button type="button" class="liff-year-btn" data-next-year="0" aria-pressed="true">${now.year + 1900}</button>
+				<button type="button" class="liff-year-btn" data-next-year="1" aria-pressed="false">${now.year + 1901}</button>
+			</div>
+			<input class="d-none" type="checkbox" id="nextYearLeave" name="nextYearLeave" value="1" />
+		</div>
+		</c:if>
+		<!-- Next Year Leave-->
 
 		<!-- Type of leave: dropdown ที่ sync กับ radio ข้างล่าง -->
 		<div class="liff-field-row mb-6">
@@ -790,8 +804,8 @@
 	function rebuildOptions() {
 		if (!$select) return;
 		var radios = document.querySelectorAll('#leaveTypes input[name="leaveType"]');
-		var current = $select.value;
-		$select.innerHTML = '<option value="" disabled ' + (current ? '' : 'selected') + '>เลือกประเภทการลา</option>';
+		var hasChecked = !!document.querySelector('#leaveTypes input[name="leaveType"]:checked');
+		$select.innerHTML = '<option value="" disabled ' + (hasChecked ? '' : 'selected') + '>เลือกประเภทการลา</option>';
 		radios.forEach(function (radio) {
 			// LIFF ยกเลิกการลาประเภทนี้ (type 6 ลาพักร้อนที่เหลือจากปีก่อน) เหลือไว้แค่ตอน Edit ใบเดิม
 			if (radio.value === '6' && !radio.checked) return;
@@ -827,6 +841,12 @@
 		// la=1: เปลี่ยนผู้ลาแล้ว quota โหลดใหม่
 		var userSelect = document.getElementById('user');
 		if (userSelect) userSelect.addEventListener('change', function () { setTimeout(rebuildOptions, 900); });
+
+		// ติ๊ก/เอาติ๊กลาปีหน้าออก: radio ถูกล้าง+ปลดล็อกทันที, เอาออกแล้ว quota โหลดใหม่
+		$('#nextYearLeave').on('change', function () {
+			setTimeout(rebuildOptions, 0);
+			setTimeout(rebuildOptions, 900);
+		});
 	});
 })();
 
@@ -908,6 +928,7 @@ function initHalfDay() {
 			$('#amount_sub_hidden').val(4);
 			$('#alert_time_to').text('')
 		}
+		$('#date_to').attr('placeholder', this.value == 0 ? 'DD MMM YYYY' : 'Same as Start Date');
 	});
 }
 </script>
@@ -1183,6 +1204,12 @@ $(() => {
 			let to = parseDateString($('#date_to').val());
 			let halfDay = $('#halfDay').val();
 
+			// ลาครึ่งวัน/กำหนดเวลา: End Date = Start Date แม้ End Date ยังว่าง
+			if (halfDay !== "0" && from) {
+				$('#date_to, #date_to_hidden').val($('#date_from').val());
+				to = from;
+			}
+
 			// วันที่ว่าง/ไม่ถูกต้อง (เช่นถูกเคลียร์ตอน from > to) -> ยังคำนวณไม่ได้
 			if (!from || !to) {
 				$('#amount').val(0);
@@ -1369,20 +1396,8 @@ $(() => {
 
 
 		// begin checkbox ลาปีหน้า ==============================================================
-		// display hide checkbox ลาปีหน้า
-		const currentMonth = new Date().getMonth(); // JavaScript: 0 = ม.ค. ถึง 11 = ธ.ค.
-
-		const $nextYearCheckboxContainer = $('#nextYearLeaveContainer');
-
-		// display only month nov or dec : nov=10,dec=11
-		if (currentMonth === 10 || currentMonth === 11) {
-			$nextYearCheckboxContainer.show();
-		} else {
-			$nextYearCheckboxContainer.hide();
-			// if hide checkbox = false
-			$('#nextYearLeave').prop('checked', false); // if nextYearLeave = hide : uncheck nextYearLeave
-		}
-		// display hide checkbox ลาปีหน้า
+		// display hide checkbox ลาปีหน้า : rendered by server (showNextYearLeave) only month nov or dec
+		const serverMonth = ${serverMonth}; // server month : 1 = ม.ค. ถึง 12 = ธ.ค.
 
 		function updateDatePickerRange(isNextYear) {
 			var currentYear = new Date().getFullYear();
@@ -1437,8 +1452,8 @@ $(() => {
 		}
 
 
-		$('#nextYearLeave').on('change', function () {
-			var isNextYear = $(this).is(':checked');
+		function nextYearLeaveOnChange() {
+			var isNextYear = $('#nextYearLeave').is(':checked'); // checkbox not rendered = false
 			updateDatePickerRange(isNextYear);
 			const leave6Container = $('#label_lt_6');
 
@@ -1463,8 +1478,7 @@ $(() => {
 
 				// if nextYearLeave = false : control visibility by month logic
 				if (leave6Container.length) {
-					const currentMonth = new Date().getMonth();
-					if (currentMonth > 2) {
+					if (serverMonth > 3) { // after มี.ค.
 						leave6Container.hide();
 						$('#lt_6').prop('checked', false);
 					} else {
@@ -1473,10 +1487,50 @@ $(() => {
 				}
 			}
 
+		}
+
+		initLeaveYearButtons();
+		$('#nextYearLeave').on('change', nextYearLeaveOnChange);
+		nextYearLeaveOnChange(); // run on load even if checkbox not rendered
+		// end checkbox ลาปีหน้า ==============================================================
+	}
+
+	// ปุ่มปีนี้/ปีหน้า: กดแล้วติ๊ก #nextYearLeave ให้ nextYearLeaveOnChange ทำงานเหมือนเดิม
+	function initLeaveYearButtons() {
+		var $checkbox = $('#nextYearLeave');
+		if (!$checkbox.length) return;
+		var $seg = $('.liff-year-seg');
+		var $buttons = $seg.find('.liff-year-btn');
+		var isEdit = (action === 'Edit');
+
+		function renderLeaveYear() {
+			var isNextYear = $checkbox.is(':checked');
+			$buttons.each(function () {
+				$(this).attr('aria-pressed', String(($(this).data('next-year') == 1) === isNextYear));
+			});
+		}
+
+		// Edit: ปีตามวันที่ของใบเดิม แล้วล็อกไว้ (1 ใบอยู่ในปีเดียว)
+		if (isEdit) {
+			var leaveYear = moment(leave.startDate, 'MMM D, Y').year();
+			$checkbox.prop('checked', String(leaveYear) === $buttons.eq(1).text());
+			$buttons.prop('disabled', true);
+			$seg.addClass('is-locked');
+		}
+
+		$buttons.on('click', function () {
+			var isNextYear = $(this).data('next-year') == 1;
+			if (isNextYear === $checkbox.is(':checked')) return;
+			var hasValues = $('input:radio[name="leaveType"]:checked').length > 0 || $('#date_from').val() || $('#date_to').val();
+			$checkbox.prop('checked', isNextYear).trigger('change');
+			renderLeaveYear();
+			if (hasValues) {
+				toastr.options = $.extend({}, liffToastOptions, { "timeOut": "2000", "extendedTimeOut": "1000" });
+				toastr.info('Leave type and dates cleared for ' + $(this).text());
+			}
 		});
 
-		$('#nextYearLeave').trigger('change');
-		// end checkbox ลาปีหน้า ==============================================================
+		renderLeaveYear();
 	}
 });
 

@@ -35,6 +35,7 @@ import org.apache.struts2.ServletActionContext;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.cubesofttech.dao.WorkHoursDAO;
+import com.cubesofttech.dao.AnnouncementDAO;
 import com.cubesofttech.dao.ArticleDAO;
 import com.cubesofttech.dao.ArticleImageDAO;
 import com.cubesofttech.dao.ArticleRelatedDAO;
@@ -95,6 +96,9 @@ public class UserAction extends ActionSupport {
 
 	@Autowired
 	private NewsDAO newsDAO;
+
+	@Autowired
+	private AnnouncementDAO announcementDAO;
 
 	@Autowired
 	private EquipmentDAO equipmentDAO;
@@ -1770,6 +1774,7 @@ public class UserAction extends ActionSupport {
 
 			request.setAttribute("workPeriod", workPeriod);
 			request.setAttribute("user", u);
+			request.setAttribute("announcementList", announcementDAO.findAll());
 
 			// โหลดลายเซ็น + รายการ borrow + สถานะแจ้งเตือน (ใช้ logic เดียวกับ WorkHoursAction)
 			notificationService.loadNotification(request, logonUser, ur);
