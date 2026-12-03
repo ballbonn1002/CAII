@@ -907,7 +907,7 @@
 	</definition>
 
 	<definition name="stockBalance" extends="baseLayout">
-		<put-attribute name="title" value="Stock - Consumables" />
+		<put-attribute name="title" value="Stock - Balance" />
 		<put-attribute name="body"
 			value="/pages-back/stock/stock_balance.jsp" />
 	</definition>

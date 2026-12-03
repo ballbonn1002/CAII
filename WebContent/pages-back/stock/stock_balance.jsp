@@ -3,7 +3,7 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
 
 <%--
-  Stock - Consumables : Stock Balance
+  Stock - Consumables / Accessories / Assets : Stock Balance (หัวข้อเปลี่ยนตาม product.productType)
   ข้อมูลมาจาก ProductAction.showStockBalancePage() ทั้งหมด (Equipment จะถูก reject ตั้งแต่ action):
     - product        : Product (ชื่อ/รหัสสินค้าที่กำลังดู)
     - subProducts    : List<Product> เรียงตาม sequence
@@ -19,7 +19,14 @@
         <div id="kt_app_toolbar" class="app-toolbar py-3 py-lg-6">
             <div id="kt_app_toolbar_container" class="app-container container-fluid d-flex flex-stack">
                 <div class="page-title d-flex flex-column justify-content-center flex-wrap me-3">
-                    <h1 class="page-heading d-flex text-gray-700 fw-semibold my-0">Stock - Consumables</h1>
+                    <%-- หัวข้อตามประเภทสินค้า (product_type เป็น varchar เทียบด้วย string) --%>
+                    <h1 class="page-heading d-flex text-gray-700 fw-semibold my-0">
+                        <c:choose>
+                            <c:when test="${product.productType == '3'}">Stock - Accessories</c:when>
+                            <c:when test="${product.productType == '4'}">Stock - Assets</c:when>
+                            <c:otherwise>Stock - Consumables</c:otherwise>
+                        </c:choose>
+                    </h1>
                     <ul class="breadcrumb breadcrumb-separatorless fw-semibold fs-7 my-0 pt-1">
                         <li class="breadcrumb-item text-muted"><a href="${pageContext.request.contextPath}/check_in_out" class="text-muted text-hover-primary fw-medium fs-7">Home</a></li>
                         <li class="breadcrumb-item"><span class="bullet bg-gray-500 fw-medium fs-7 w-5px h-2px"></span></li>
