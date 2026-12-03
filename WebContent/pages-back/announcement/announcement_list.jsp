@@ -186,7 +186,9 @@
 
 					<!-- ถ้ามีประกาศ -->
 					<c:if test="${not empty announcementList}">
+						<c:forTokens var="hlPass" items="1,0" delims=",">
 						<c:forEach var="ann" items="${announcementList}">
+						<c:if test="${(hlPass == '1') == (ann.highlight == '1')}">
 							<!-- แปลงวันประกาศเป็น String -->
 							<fmt:formatDate value="${ann.announcement_date}"
 								pattern="yyyy-MM-dd" var="announcementDateStr" />
@@ -330,7 +332,9 @@
 									</div>
 								</c:otherwise>
 							</c:choose>
+						</c:if>
 						</c:forEach>
+						</c:forTokens>
 					</c:if>
 				</div>
 			</div>
