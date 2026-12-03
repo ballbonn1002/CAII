@@ -13,6 +13,20 @@ public class Stock implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+    /** ทิศทางของรายการ: รับเข้า (บวกยอด) */
+    public static final String DIRECTION_IN = "IN";
+    /** ทิศทางของรายการ: เบิกออก/จ่ายออก (หักยอด) */
+    public static final String DIRECTION_OUT = "OUT";
+
+    /**
+     * true ถ้าแถวนี้เป็นรายการออก (OUT) - ค่าว่าง/NULL ถือเป็น IN เพราะแถวเก่าทั้งหมดมาจาก Add Stock
+     * เป็น static แทน instance method เพื่อไม่ให้ Hibernate มองเป็น property
+     */
+    public static boolean isOut(Stock row) {
+        return row != null && row.getDirection() != null
+                && DIRECTION_OUT.equalsIgnoreCase(row.getDirection().trim());
+    }
+
     @Id
     @Column(name = "stock_id")
     private String stockId;
@@ -22,6 +36,10 @@ public class Stock implements Serializable {
 
     @Column(name = "action_type")
     private String actionType;
+
+    /** IN = รับเข้า, OUT = เบิกออก (จำนวนเก็บเป็นบวกเสมอ ทิศทางดูจากช่องนี้) */
+    @Column(name = "direction", length = 3)
+    private String direction;
 
     @Column(name = "action_ref")
     private String actionRef;
@@ -81,6 +99,14 @@ public class Stock implements Serializable {
 
     public void setActionType(String actionType) {
         this.actionType = actionType;
+    }
+
+    public String getDirection() {
+        return direction;
+    }
+
+    public void setDirection(String direction) {
+        this.direction = direction;
     }
 
     public String getActionRef() {

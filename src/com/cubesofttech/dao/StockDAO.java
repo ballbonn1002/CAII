@@ -38,7 +38,7 @@ public interface StockDAO {
     /** ยอดคงเหลือล่าสุดของ product (แถว reconcile ล่าสุดตาม time_create) */
     public Stock findLatestByProductId(String productId) throws Exception;
 
-    /** ผลรวม amount_convert ของ product (ยอดสุทธิจากความเคลื่อนไหวทั้งหมด) */
+    /** ผลรวม amount_convert ของ product (ยอดสุทธิ: IN บวก, OUT ลบ) */
     public Double sumConvertByProductId(String productId) throws Exception;
 
     /** ค่า stock_id สูงสุด (ตัวเลขล้วน) ใช้ generate id ถัดไป (pattern เดียวกับ po_detail_id) */

@@ -985,12 +985,22 @@ public class QrService {
 		}
 	}
 
-	/** จำนวนของแถว stock เป็นหน่วยหลัก (amount_convert) ถ้าไม่มีใช้ amount_unit */
+	/**
+	 * จำนวนของแถว stock เป็นหน่วยหลัก (amount_convert) ถ้าไม่มีใช้ amount_unit
+	 * มีเครื่องหมาย: IN = บวก, OUT = ลบ (ตาม stock.direction) เพื่อให้ผลรวม = ยอดคงเหลือจริง
+	 */
 	private static double stockAmount(Stock row) {
-		if (row.getAmountConvert() != null) {
-			return row.getAmountConvert().doubleValue();
+		if (row == null) {
+			return 0d;
 		}
-		return row.getAmountUnit() != null ? row.getAmountUnit().doubleValue() : 0d;
+		double qty;
+		if (row.getAmountConvert() != null) {
+			qty = row.getAmountConvert().doubleValue();
+		} else {
+			qty = row.getAmountUnit() != null ? row.getAmountUnit().doubleValue() : 0d;
+		}
+		qty = Math.abs(qty);
+		return Stock.isOut(row) ? -qty : qty;
 	}
 
 	private static boolean isZero(double value) {

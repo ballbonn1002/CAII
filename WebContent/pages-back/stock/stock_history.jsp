@@ -8,7 +8,7 @@
     - product        : Product (ชื่อ/รหัสสินค้าที่กำลังดู)
     - isEquipmentHistory : true = Equipment (historiesIn มี name, amount, unit, user, date, refNo, productTypeLabel, equipmentType, items[])
     - historiesIn    : List<Map> {amount, unit, user, warehouse, date, doc_no, details:[{size, amount}]}
-    - historiesOut   : ยังไม่มีแหล่งข้อมูลฝั่งเบิกออก - action ส่ง list ว่างมาก่อน (ดู TODO ในแท็บ OUT)
+    - historiesOut   : แถว stock ที่ direction = OUT รูปแบบเดียวกับ historiesIn (Equipment ยังส่ง list ว่าง)
   แยกออกมาจากหน้า Stock Balance (stock_balance.jsp) ตามที่ทีมขอให้เป็นปุ่มและหน้าของตัวเอง
 --%>
 
@@ -200,8 +200,61 @@
 
                             <%-- ---- OUT (ซ่อนไว้ก่อน สลับด้วยปุ่ม IN/OUT) ---- --%>
                             <div id="historyOut" class="history-pane d-none">
-                                <%-- TODO: <c:forEach var="h" items="${historiesOut}"> --%>
-                                <div class="text-center text-muted py-10">ยังไม่มีรายการเบิกออก</div>
+                                <%-- แถว stock ที่ direction = OUT (โครงเดียวกับการ์ด IN, จำนวนแสดงเป็นบวก) --%>
+                                <c:if test="${not isEquipmentHistory}">
+                                <c:forEach var="h" items="${historiesOut}">
+                                    <div class="border-bottom border-gray-600 px-6 py-9">
+                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-5 ${empty h.details ? '' : 'mb-9'}">
+                                            <div class="d-flex align-items-center gap-9">
+                                                <div class="d-flex align-items-center gap-4">
+                                                    <span class="fs-4 fw-bold text-danger">OUT</span>
+                                                    <span class="symbol symbol-35px">
+                                                        <span class="symbol-label bg-light-danger">
+                                                            <i class="ki-duotone ki-exit-right fs-2 text-danger"><span class="path1"></span><span class="path2"></span></i>
+                                                        </span>
+                                                    </span>
+                                                </div>
+                                                <div class="d-flex gap-3 fs-2 fw-bold text-gray-900">
+                                                    <span>${fn:escapeXml(h.amount)}</span>
+                                                    <span>${fn:escapeXml(h.unit)}</span>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex align-items-center flex-wrap gap-4 gap-md-2 fs-5 text-gray-800">
+                                                <span class="align-items-center w-md-200px ${empty h.user ? 'd-none d-md-flex' : 'd-flex'}">
+                                                    <c:if test="${not empty h.user}">
+                                                        <i class="ki-duotone ki-user-tick fs-2 me-2 text-gray-500"><span class="path1"></span><span class="path2"></span><span class="path3"></span></i>${fn:escapeXml(h.user)}
+                                                    </c:if>
+                                                </span>
+                                                <span class="align-items-center w-md-125px ${empty h.warehouse ? 'd-none d-md-flex' : 'd-flex'}">
+                                                    <c:if test="${not empty h.warehouse}">
+                                                        <i class="ki-duotone ki-home-2 fs-2 me-2 text-gray-500"><span class="path1"></span><span class="path2"></span></i>${fn:escapeXml(h.warehouse)}
+                                                    </c:if>
+                                                </span>
+                                                <span class="d-flex align-items-center w-md-175px"><i class="ki-solid ki-calendar-2 fs-2 me-2 text-gray-500"></i>${fn:escapeXml(h.date)}</span>
+                                                <span class="align-items-center w-md-125px ${empty h.doc_no ? 'd-none d-md-flex' : 'd-flex'}">
+                                                    <c:if test="${not empty h.doc_no}">
+                                                        <i class="ki-duotone ki-document fs-2 me-2 text-gray-500"><span class="path1"></span><span class="path2"></span></i>
+                                                        <span class="badge badge-light-info badge-lg fw-bold text-wrap text-break text-start mw-100px">${fn:escapeXml(h.doc_no)}</span>
+                                                    </c:if>
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <c:if test="${not empty h.details}">
+                                            <div class="d-flex flex-wrap gap-9">
+                                                <c:forEach var="d" items="${h.details}">
+                                                    <div class="d-flex align-items-center gap-9 border border-gray-300 rounded p-4 text-gray-800">
+                                                        <span class="fs-3 fw-bold">${fn:escapeXml(d.size)}</span>
+                                                        <span class="fs-5">${fn:escapeXml(d.amount)} ${fn:escapeXml(h.unit)}</span>
+                                                    </div>
+                                                </c:forEach>
+                                            </div>
+                                        </c:if>
+                                    </div>
+                                </c:forEach>
+                                </c:if>
+                                <c:if test="${empty historiesOut}">
+                                    <div class="text-center text-muted py-10">ยังไม่มีรายการเบิกออก</div>
+                                </c:if>
                             </div>
                         </div>
                     </div>

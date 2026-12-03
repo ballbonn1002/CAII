@@ -140,8 +140,11 @@ public class StockDAOImpl implements StockDAO {
             return Double.valueOf(0d);
         }
         Session session = this.sessionFactory.getCurrentSession();
+        // OUT หักยอด, IN (หรือแถวเก่าที่ไม่มี direction) บวกยอด - จำนวนในตารางเก็บเป็นบวกเสมอ
         Query query = session.createQuery(
-                "select coalesce(sum(amountConvert), 0) from Stock where productId = :productId");
+                "select coalesce(sum(case when direction = :dirOut then -abs(amountConvert) else abs(amountConvert) end), 0)"
+                        + " from Stock where productId = :productId");
+        query.setParameter("dirOut", Stock.DIRECTION_OUT);
         query.setParameter("productId", productId.trim());
 
         Object result = query.uniqueResult();

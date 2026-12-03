@@ -1642,7 +1642,7 @@ public class ProductAction extends ActionSupport {
                 }
             }
 
-            // ความเคลื่อนไหว "รับเข้า" (IN) จากตาราง stock โดยตรง (ใช้คิดยอดแยกคลัง)
+            // ความเคลื่อนไหวทั้ง IN และ OUT จากตาราง stock โดยตรง (ใช้คิดยอดแยกคลัง - OUT หักยอดผ่าน stockQtyInMainUnit)
             // ประวัติรับเข้า (History) ย้ายไปอยู่หน้า stock_history แล้ว - ดู showStockHistoryPage()
             // ไม่ผ่าน good_receipt แล้ว (เปลี่ยนจากเดิม 26/08/2026 - ดู stockAdd)
             List<Stock> inRows = stockDAO.findByProductIds(balanceGroupIds);
@@ -1670,7 +1670,7 @@ public class ProductAction extends ActionSupport {
      * หน้า Stock History ของ consumable หนึ่งตัว (แยกจากหน้า Stock Balance)
      *  - historiesIn  : ประวัติรับเข้า (IN) จากตาราง stock โดยตรง (ใช้ buildHistoriesIn ตัวเดียวกับที่เคยอยู่ในหน้า Balance)
      *                   ถ้าเป็น Equipment ใช้ buildEquipmentHistoriesIn() แทน (ไม่มีตาราง stock) + isEquipmentHistory = true
-     *  - historiesOut : ยังไม่มีแหล่งข้อมูลฝั่งเบิกออก - ส่ง list ว่างไปก่อน
+     *  - historiesOut : แถว stock ที่ direction = OUT (รูปแบบเดียวกับ historiesIn)
      */
     public String showStockHistoryPage() {
         try {
@@ -1735,10 +1735,13 @@ public class ProductAction extends ActionSupport {
                 }
             }
 
-            List<Stock> inRows = stockDAO.findByProductIds(groupIds);
-            if (inRows == null) {
-                inRows = new ArrayList<Stock>();
+            List<Stock> allRows = stockDAO.findByProductIds(groupIds);
+            if (allRows == null) {
+                allRows = new ArrayList<Stock>();
             }
+            // แยกตาม stock.direction: แท็บ IN = รับเข้า (รวมแถวเก่าที่ไม่มีค่า), แท็บ OUT = เบิกออก
+            List<Stock> inRows = filterByDirection(allRows, false);
+            List<Stock> outRows = filterByDirection(allRows, true);
             List<Warehouse> warehouses = warehouseDAO.findAll();
             if (warehouses == null) {
                 warehouses = new ArrayList<Warehouse>();
@@ -1746,22 +1749,27 @@ public class ProductAction extends ActionSupport {
 
             Map<String, String> subNameById = buildSubProductNameMap(historyGroups);
             Map<String, String> whNameById = buildWarehouseNameMap(warehouses);
-            Map<String, String> userNameById = buildUserDisplayMap(inRows);
+            Map<String, String> userNameById = buildUserDisplayMap(allRows);
 
             // stock.unit เก็บเป็น unit_id - หน่วยผูกกับตัวแม่ แปลงเป็นชื่อก่อนแสดง
             Map<String, String> unitNameById = buildUnitNameMap(unitOfMeasureDAO.findByProductId(productIdStr));
 
+            // ใช้ตัวสร้างการ์ดเดียวกันทั้ง 2 ฝั่ง (จัดกลุ่มตามครั้งที่บันทึก + แยกไซซ์) จำนวนแสดงเป็นบวก
             List<Map<String, Object>> historiesIn = buildHistoriesIn(inRows, subNameById, whNameById, userNameById,
                     unitNameById);
             if (historiesIn == null) {
                 historiesIn = new ArrayList<Map<String, Object>>();
             }
+            List<Map<String, Object>> historiesOut = buildHistoriesIn(outRows, subNameById, whNameById, userNameById,
+                    unitNameById);
+            if (historiesOut == null) {
+                historiesOut = new ArrayList<Map<String, Object>>();
+            }
 
             request.setAttribute("product", product);
             request.setAttribute("isEquipmentHistory", Boolean.FALSE);
             request.setAttribute("historiesIn", historiesIn);
-            // ยังไม่มีแหล่งข้อมูลฝั่งเบิกออก (OUT) - ส่ง list ว่างไปก่อน
-            request.setAttribute("historiesOut", new ArrayList<Map<String, Object>>());
+            request.setAttribute("historiesOut", historiesOut);
 
             return SUCCESS;
         } catch (Exception e) {
@@ -1915,6 +1923,8 @@ public class ProductAction extends ActionSupport {
                 stock.setStockId(String.valueOf(nextStockId));
                 stock.setProductId(targetProductId);
                 stock.setActionType("direct_issue");
+                // Add Stock = รับเข้าเสมอ
+                stock.setDirection(Stock.DIRECTION_IN);
                 stock.setActionRef(stockActionRef);
                 stock.setUnit(String.valueOf(unitId));
                 stock.setAmountUnit(Double.valueOf(amount));
@@ -2577,15 +2587,35 @@ public class ProductAction extends ActionSupport {
      * ถ้าเอา amount_unit มาบวกกันตรงๆ จะได้ 8 แทนที่จะเป็น 30 ด้าม และไม่ตรงกับยอดรวม (reconcile) ของหน้าเดียวกัน
      * แถวเก่าที่ไม่มี amount_convert ใช้ amount_unit แทน (เหมือน QrService.stockAmount)
      * หมายเหตุ: ประวัติรับเข้ารายเอกสารยังใช้ amount_unit ได้ เพราะแสดงคู่กับหน่วยของแถวนั้นเอง
+     * ผลลัพธ์มีเครื่องหมาย: IN = บวก, OUT = ลบ (จำนวนในตารางเก็บเป็นบวกเสมอ ทิศทางดูจาก stock.direction)
      */
     private static double stockQtyInMainUnit(Stock row) {
         if (row == null) {
             return 0d;
         }
+        double qty;
         if (row.getAmountConvert() != null) {
-            return row.getAmountConvert().doubleValue();
+            qty = row.getAmountConvert().doubleValue();
+        } else {
+            qty = (row.getAmountUnit() != null) ? row.getAmountUnit().doubleValue() : 0d;
         }
-        return (row.getAmountUnit() != null) ? row.getAmountUnit().doubleValue() : 0d;
+        // abs กันกรณีมีใครบันทึกเลขติดลบมาแล้ว จะได้ไม่กลายเป็นลบซ้อนลบ
+        qty = Math.abs(qty);
+        return Stock.isOut(row) ? -qty : qty;
+    }
+
+    /** แยกแถว stock ตามทิศทาง: wantOut = true เอาเฉพาะ OUT, false เอาเฉพาะ IN (รวมแถวเก่าที่ไม่มีค่า) */
+    private static List<Stock> filterByDirection(List<Stock> rows, boolean wantOut) {
+        List<Stock> result = new ArrayList<Stock>();
+        if (rows == null) {
+            return result;
+        }
+        for (Stock row : rows) {
+            if (row != null && Stock.isOut(row) == wantOut) {
+                result.add(row);
+            }
+        }
+        return result;
     }
 
     private Map<String, Object> balanceRow(String warehouse, double amount) {

@@ -1446,3 +1446,9 @@ CREATE TABLE `intern_review` (
 ) ENGINE=InnoDB
 DEFAULT CHARSET=utf8mb4
 COLLATE=utf8mb4_unicode_ci;
+
+-- 03/12/2026: add column 'direction' in table stock (IN = รับเข้า, OUT = เบิกออก)
+--   จำนวน (amount_unit, amount_convert) เก็บเป็นบวกเสมอ ทิศทางดูจากคอลัมน์นี้ - แถวเดิมทั้งหมดมาจาก Add Stock จึงเป็น 'IN'
+ALTER TABLE `stock`
+    ADD COLUMN `direction` VARCHAR(3) NOT NULL DEFAULT 'IN' COMMENT 'IN = รับเข้า, OUT = เบิกออก' AFTER `action_type`,
+    ADD KEY `idx_stock_product_direction` (`product_id`, `direction`);
