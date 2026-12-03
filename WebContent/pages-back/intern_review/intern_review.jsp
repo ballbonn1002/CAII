@@ -52,8 +52,6 @@
 										</tr>
 									</thead>
 									<tbody class="text-gray-600 fw-semibold">
-										<c:choose>
-											<c:when test="${not empty internReviewList}">
 												<c:forEach var="internReview" items="${internReviewList}">
 													<tr class="align-middle border-bottom border-gray-200">
 														<td class="px-4 py-4">${internReview.internReviewId}</td>
@@ -88,13 +86,6 @@
 														</td>
 													</tr>
 												</c:forEach>
-											</c:when>
-											<c:otherwise>
-												<tr>
-													<td colspan="7" class="px-4 py-8 text-center text-muted">No intern review data found.</td>
-												</tr>
-											</c:otherwise>
-										</c:choose>
 									</tbody>
 								</table>
 							</div>
@@ -132,6 +123,7 @@
 				responsive: false,
 
 				searching: false,
+				language: { emptyTable: 'No intern review data found.' },
 				pageLength: 25,
 				lengthMenu: [25, 50, 100],
 				columnDefs: [
