@@ -2023,6 +2023,42 @@
         class="com.cubesofttech.action.CubeTokenAction"
         method="returnCubeToken" />
         
+        <!-- Intern Review -->
+		<action name="intern_review"
+			class="com.cubesofttech.action.InternReviewAction" method="internReviewPage">
+			<result name="success" type="tiles">internReview</result>
+			<result name="login" type="redirect">/index.jsp</result>
+			<result name="error">/pages-back/common/error/error_500.jsp</result>
+		</action>
+		<action name="intern_review_add"
+			class="com.cubesofttech.action.InternReviewAction" method="internReviewForm">
+			<result name="success" type="tiles">internReviewAddOrEdit</result>
+			<result name="login" type="redirect">/index.jsp</result>
+			<result name="error">/pages-back/common/error/error_500.jsp</result>
+		</action>
+		<action name="intern_review_edit"
+			class="com.cubesofttech.action.InternReviewAction" method="internReviewForm">
+			<result name="success" type="tiles">internReviewAddOrEdit</result>
+			<result name="login" type="redirect">/index.jsp</result>
+			<result name="error">/pages-back/common/error/error_500.jsp</result>
+		</action>
+		<action name="intern_review_update_active"
+			class="com.cubesofttech.action.InternReviewAction" method="updateActiveStatus">
+		</action>
+		<action name="intern_review_delete"
+			class="com.cubesofttech.action.InternReviewAction" method="deleteInternReview">
+			<result name="success" type="redirectAction">intern_review</result>
+			<result name="login" type="redirect">/index.jsp</result>
+			<result name="error">/pages-back/common/error/error_500.jsp</result>
+		</action>
+		<action name="saveInternReview"
+			class="com.cubesofttech.action.InternReviewAction" method="updateInternReview">
+			<result name="success" type="redirectAction">intern_review</result>
+			<result name="login" type="redirect">/index.jsp</result>
+			<result name="input" type="tiles">internReviewAddOrEdit</result>
+			<result name="error">/pages-back/common/error/error_500.jsp</result>
+		</action>
+
         <!-- Privilege -->
 		<action name="privilegePage"
 			class="com.cubesofttech.action.CubeTokenAction" method="privilegePage">

@@ -311,6 +311,22 @@ pageEncoding="UTF-8"%>
                         </div>
                     </div>
                 </div>
+		<div class="row mt-8">
+			<div class="col-12">
+				<div class="card">
+					<div class="card-header border-0 pt-6 align-items-start">
+						<div class="card-title">
+							<h3 class="page-heading d-flex text-gray-900 fw-medium my-0">CMS</h3>
+						</div>
+					</div>
+					<div class="card-body">
+						<div class="d-flex flex-wrap gap-4">
+							<a href="intern_review" class="btn btn-light-primary d-inline-flex align-items-center px-6 py-3">Intern Review</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
       </div>
     </div>
   </div>

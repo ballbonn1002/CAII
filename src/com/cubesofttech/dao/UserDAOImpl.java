@@ -23,6 +23,7 @@ import com.google.gson.Gson;
 
 @Repository
 public class UserDAOImpl implements UserDAO {
+	private static final String EMPLOYEE_TYPE_INTERN = "3";
 
 	@Autowired
 	private SessionFactory sessionFactory;
@@ -184,6 +185,22 @@ public class UserDAOImpl implements UserDAO {
 			e.printStackTrace();
 		}
 		return user;
+	}
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Map<String, Object>> findInterns(String selectedUserId) throws Exception {
+		Session session = this.sessionFactory.getCurrentSession();
+		String sql = "SELECT id, enable, name, employee_id, name_en FROM user "
+				+ "WHERE employee_type_id = :internType OR id = :selectedUserId "
+				+ "ORDER BY CASE WHEN employee_id IS NOT NULL AND employee_id != '' THEN 0 "
+				+ "WHEN name_en IS NOT NULL AND name_en != '' THEN 1 ELSE 2 END, "
+				+ "employee_id ASC, name_en ASC, name ASC";
+		SQLQuery query = session.createSQLQuery(sql);
+		query.setParameter("internType", EMPLOYEE_TYPE_INTERN);
+		query.setParameter("selectedUserId", selectedUserId == null ? "" : selectedUserId);
+		query.setResultTransformer(AliasToEntityMapResultTransformer.INSTANCE);
+		return query.list();
 	}
 
 	@Override

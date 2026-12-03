@@ -617,6 +617,19 @@
 			<put-attribute name="body"
 				value="/pages-back/cube_token/edit_reward_item.jsp" />
 	</definition>
+	
+	<!-- Intern Review -->
+	<definition name="internReview" extends="baseLayout">
+		<put-attribute name="title" value="Intern Review" />
+		<put-attribute name="body"
+			value="/pages-back/intern_review/intern_review.jsp" />
+	</definition>
+	
+	<definition name="internReviewAddOrEdit" extends="baseLayout">
+		<put-attribute name="title" value="Intern Review" />
+		<put-attribute name="body"
+			value="/pages-back/intern_review/intern_review_form.jsp" />
+	</definition>
 
 	<!-- Work Log -->
 	<definition name="workLog" extends="baseLayout">

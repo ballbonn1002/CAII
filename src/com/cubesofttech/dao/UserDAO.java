@@ -65,6 +65,8 @@ public interface UserDAO {
 
 	List<Map<String, Object>> sequense2() throws Exception;
 
+	List<Map<String, Object>> findInterns(String selectedUserId) throws Exception;
+
 	List<Map<String, Object>> findUserActive() throws Exception;
 
 	public List<Map<String, Object>> findByLineId(String id) throws Exception;
