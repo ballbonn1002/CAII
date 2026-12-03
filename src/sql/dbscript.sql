@@ -1422,3 +1422,27 @@ CREATE TABLE `asset_log` (
 ) ENGINE=InnoDB
 DEFAULT CHARSET=utf8mb4
 COLLATE=utf8mb4_unicode_ci;
+
+-- 03/12/2026: create table 'intern_review' (Intern Review in CMS; shown on www careers page)
+--   user_id = user.id of the intern, position_id = position.position_id, file_id = file.file_id (photo)
+--   active '1' = show on www, '0' = hide
+CREATE TABLE `intern_review` (
+    `intern_review_id` BIGINT NOT NULL,
+    `user_id` VARCHAR(32) DEFAULT NULL,
+    `public_date` DATE DEFAULT NULL,
+    `display_name` VARCHAR(32) DEFAULT NULL,
+    `position_id` VARCHAR(8) DEFAULT NULL,
+    `university` VARCHAR(64) DEFAULT NULL,
+    `major` VARCHAR(64) DEFAULT NULL,
+    `active` VARCHAR(45) DEFAULT '1',
+    `review` TEXT,
+    `description` VARCHAR(1024) DEFAULT NULL,
+    `user_create` VARCHAR(32) DEFAULT NULL,
+    `user_update` VARCHAR(32) DEFAULT NULL,
+    `time_create` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    `time_update` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    `file_id` VARCHAR(32) DEFAULT NULL,
+    PRIMARY KEY (`intern_review_id`)
+) ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_0900_ai_ci;
