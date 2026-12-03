@@ -2,8 +2,10 @@ package com.cubesofttech.action;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -12,8 +14,10 @@ import org.apache.log4j.Logger;
 import org.apache.struts2.ServletActionContext;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import com.cubesofttech.dao.AssetDAO;
 import com.cubesofttech.dao.EquipmentDAO;
 import com.cubesofttech.dao.WarehouseDAO;
+import com.cubesofttech.model.Asset;
 import com.cubesofttech.model.Equipment;
 import com.cubesofttech.model.User;
 import com.cubesofttech.model.Warehouse;
@@ -27,6 +31,8 @@ public class WarehouseAction extends ActionSupport {
 	private WarehouseDAO warehouseDAO;
 	@Autowired
 	private EquipmentDAO equipmentDAO;
+	@Autowired
+	private AssetDAO assetDAO;
 
 	private static final long serialVersionUID = 1L;
 	HttpServletRequest request = ServletActionContext.getRequest();
@@ -284,21 +290,18 @@ public class WarehouseAction extends ActionSupport {
 				return ERROR;
 			}
 
-			List<Warehouse> childWarehouses = warehouseDAO.findByParentId(warehouseId);
-			if (childWarehouses == null) {
-				childWarehouses = new ArrayList<Warehouse>();
-			}
+			// รวมคลังลูกทุกชั้น (ลูก หลาน เหลน ...) ที่จะถูกลบตามไปด้วย เรียงจากชั้นบนลงล่าง
+			List<Warehouse> descendants = collectDescendants(warehouseId);
 
-			// กันลบคลังที่ยังมีเครื่องอยู่ (คลังนี้ + คลังลูกที่จะถูกลบตามไปด้วย)
-			// ไม่งั้น equipment.warehouse_id จะค้างเป็นเลขคลังที่ไม่มีแล้ว (โผล่เป็น "คลัง #N (ไม่พบในระบบ)")
-			// เครื่องเลิกใช้ (S, Z, L) ไม่นับ เพราะไม่ถูกนับเป็นของในคลังอยู่แล้ว
+			// กันลบคลังที่ยังมีของอยู่ (คลังนี้ + คลังลูกทุกชั้นที่จะถูกลบตามไปด้วย)
+			// ไม่งั้น equipment.warehouse_id / asset.warehouse_id จะค้างเป็นเลขคลังที่ไม่มีแล้ว (โผล่เป็น "คลัง #N (ไม่พบในระบบ)")
 			List<Long> idsToDelete = new ArrayList<Long>();
 			idsToDelete.add(warehouseId);
-			for (Warehouse child : childWarehouses) {
-				if (child != null && child.getWarehouseId() != null) {
-					idsToDelete.add(child.getWarehouseId());
-				}
+			for (Warehouse child : descendants) {
+				idsToDelete.add(child.getWarehouseId());
 			}
+
+			// เครื่องเลิกใช้ (S, Z, L) ไม่นับ เพราะไม่ถูกนับเป็นของในคลังอยู่แล้ว
 			List<Equipment> equipmentInWarehouse = equipmentDAO.findByWarehouseIds(idsToDelete);
 			int equipmentCount = 0;
 			if (equipmentInWarehouse != null) {
@@ -313,19 +316,43 @@ public class WarehouseAction extends ActionSupport {
 					equipmentCount++;
 				}
 			}
-			if (equipmentCount > 0) {
-				log.warn("Cannot delete warehouse " + warehouseId + ": still has " + equipmentCount + " equipment");
+
+			// Asset นับทุกชิ้นที่ผูกกับคลังเหล่านี้ (Asset ไม่มีสถานะเลิกใช้ที่หลุดจากคลัง)
+			List<Asset> assetsInWarehouse = assetDAO.findByWarehouseIds(idsToDelete);
+			int assetCount = 0;
+			if (assetsInWarehouse != null) {
+				for (Asset a : assetsInWarehouse) {
+					if (a != null) {
+						assetCount++;
+					}
+				}
+			}
+
+			if (equipmentCount > 0 || assetCount > 0) {
+				log.warn("Cannot delete warehouse " + warehouseId + ": still has " + equipmentCount
+						+ " equipment, " + assetCount + " asset");
 				response.setStatus(HttpServletResponse.SC_CONFLICT);
+				StringBuilder what = new StringBuilder();
+				if (equipmentCount > 0) {
+					what.append(equipmentCount).append(" เครื่อง (Equipment)");
+				}
+				if (assetCount > 0) {
+					if (what.length() > 0) {
+						what.append(" และ ");
+					}
+					what.append(assetCount).append(" ชิ้น (Asset)");
+				}
 				Map<String, Object> error = new HashMap<>();
-				error.put("message", "ลบไม่ได้ เพราะยังมีเครื่อง " + equipmentCount
-						+ " เครื่องอยู่ในที่เก็บนี้ (รวมที่เก็บย่อย) กรุณาย้ายเครื่องออกก่อน");
+				error.put("message", "ลบไม่ได้ เพราะยังมี " + what
+						+ " อยู่ในที่เก็บนี้ (รวมที่เก็บย่อย) กรุณาย้ายออกก่อน");
 
 				new ObjectMapper().writeValue(response.getWriter(), error);
 				return NONE;
 			}
 
-			for (Warehouse child : childWarehouses) {
-				warehouseDAO.delete(child);
+			// ลบจากชั้นล่างสุดขึ้นมา (กลับลำดับของรายการที่รวบรวมจากบนลงล่าง) แล้วลบคลังที่เลือกเป็นตัวสุดท้าย
+			for (int i = descendants.size() - 1; i >= 0; i--) {
+				warehouseDAO.delete(descendants.get(i));
 			}
 
 			warehouseDAO.delete(warehouse);
@@ -349,6 +376,34 @@ public class WarehouseAction extends ActionSupport {
 
 			return NONE;
 		}
+	}
+
+	/**
+	 * รวมคลังลูกทุกชั้นของคลังที่ระบุ (ไม่รวมตัวมันเอง) เรียงจากชั้นบนลงล่าง
+	 * ใช้ visited กันวนไม่รู้จบ ถ้าข้อมูล parent ในฐานข้อมูลเพี้ยนเป็นวงกลม
+	 */
+	private List<Warehouse> collectDescendants(Long rootId) throws Exception {
+		List<Warehouse> result = new ArrayList<Warehouse>();
+		Set<Long> visited = new HashSet<Long>();
+		visited.add(rootId);
+		List<Long> queue = new ArrayList<Long>();
+		queue.add(rootId);
+		int index = 0;
+		while (index < queue.size()) {
+			Long parent = queue.get(index++);
+			List<Warehouse> children = warehouseDAO.findByParentId(parent);
+			if (children == null) {
+				continue;
+			}
+			for (Warehouse child : children) {
+				if (child == null || child.getWarehouseId() == null || !visited.add(child.getWarehouseId())) {
+					continue;
+				}
+				result.add(child);
+				queue.add(child.getWarehouseId());
+			}
+		}
+		return result;
 	}
 
 }
