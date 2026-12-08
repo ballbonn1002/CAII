@@ -1452,3 +1452,5 @@ COLLATE=utf8mb4_unicode_ci;
 ALTER TABLE `stock`
     ADD COLUMN `direction` VARCHAR(3) NOT NULL DEFAULT 'IN' COMMENT 'IN = รับเข้า, OUT = เบิกออก' AFTER `action_type`,
     ADD KEY `idx_stock_product_direction` (`product_id`, `direction`);
+    
+-- PROD 3 DEC 2026
