@@ -1664,6 +1664,11 @@ public class LeaveAction extends ActionSupport {
 			if (to == null) {
 				to = to_hidden;
 			}
+			// ลาครึ่งวัน/รายชั่วโมง (halfDay != 0) เป็นวันเดียว -> บังคับ to = from เสมอ
+			// (date_to ถูก disable อาจส่งมาเป็น "" หรือค่าไม่ตรงกับ from)
+			if (halfDay != null && !"0".equals(halfDay) && from != null && !from.trim().isEmpty()) {
+				to = from;
+			}
 
 			if (halfDay != null) {
 				if (halfDay.equals("0")) {
@@ -1814,6 +1819,10 @@ public class LeaveAction extends ActionSupport {
 	        }
 	        if (to == null) {
 	            to = to_hidden;
+	        }
+	        // ลาครึ่งวัน/รายชั่วโมง (halfDay != 0) เป็นวันเดียว -> บังคับ to = from เสมอ
+	        if (halfDay != null && !"0".equals(halfDay) && from != null && !from.trim().isEmpty()) {
+	            to = from;
 	        }
 	        log.debug(user);
 	        log.debug(approver);
