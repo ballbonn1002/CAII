@@ -875,13 +875,18 @@
 
 							<c:set var="headerShown" value="false" />
 
+							<!-- แสดงประกาศ New (islastest) แสดงประกาศที่ไฮไลท์ -->
+							<c:forTokens var="pass" items="new,hl" delims=",">
 							<c:forEach var="ann" items="${announcementList}">
 
 								<fmt:formatDate var="annDateStr"
 									value="${ann.announcement_date}" pattern="yyyy-MM-dd" />
+								<c:set var="isNew" value="${ann.announcementId == islastest}" />
+								<c:set var="isShow" value="${ann.status ne '0' and annDateStr <= todayStr}" />
+								<c:set var="isHl" value="${fn:trim(ann.highlight) eq '1'}" />
 
 								<c:if
-									test="${fn:trim(ann.highlight) eq '1' and ann.status ne '0' and annDateStr <= todayStr}">
+									test="${isShow and ((pass == 'new' and isNew) or (pass == 'hl' and isHl and not isNew))}">
 
 									<c:if test="${not headerShown}">
 										<div class="d-flex align-items-center mb-6">
@@ -901,8 +906,10 @@
 
 										<div
 											style="display: flex; justify-content: flex-end; gap: 6px; position: absolute; top: 20px !important; right: 20px; z-index: 2;">
-											<span class="badge fw-semibold text-white bg-primary"
-												style="height: 26px;">New</span>
+											<c:if test="${isNew}">
+												<span class="badge fw-semibold text-white bg-primary"
+													style="height: 26px;">New</span>
+											</c:if>
 										</div>
 
 										<div class="card-header p-0 border-0 h-250px">
@@ -948,6 +955,7 @@
 
 								</c:if>
 							</c:forEach>
+							</c:forTokens>
 						</c:if>
 					</div>
 					<!--end::Last Check-->

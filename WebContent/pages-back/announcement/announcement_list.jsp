@@ -186,9 +186,21 @@
 
 					<!-- ถ้ามีประกาศ -->
 					<c:if test="${not empty announcementList}">
-						<c:forTokens var="hlPass" items="1,0" delims=",">
+						<!-- แสดง New, ไฮไลท์ และที่เหลือ -->
+						<c:forTokens var="pass" items="new,hl,normal" delims=",">
 						<c:forEach var="ann" items="${announcementList}">
-						<c:if test="${(hlPass == '1') == (ann.highlight == '1')}">
+
+						<!-- ปกติ = normal, ไฮไลท์ = hl, ประกาศล่าสุด = new -->
+						<c:set var="group" value="normal" />
+						<c:if test="${ann.highlight == '1'}">
+							<c:set var="group" value="hl" />
+						</c:if>
+						<c:if test="${ann.announcementId == islastest}">
+							<c:set var="group" value="new" />
+						</c:if>
+
+						<!-- แสดงเฉพาะประกาศที่อยู่ในกลุ่มของรอบนี้ -->
+						<c:if test="${group == pass}">
 							<!-- แปลงวันประกาศเป็น String -->
 							<fmt:formatDate value="${ann.announcement_date}"
 								pattern="yyyy-MM-dd" var="announcementDateStr" />
