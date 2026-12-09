@@ -1296,8 +1296,12 @@
 .liff-swipe { position: relative; overflow: hidden; border-radius: 0.625rem; box-shadow: var(--bs-root-card-box-shadow); }
 .liff-swipe-actions { position: absolute; top: 0; right: 0; bottom: 0; visibility: hidden; }
 .liff-swipe.is-swiping .liff-swipe-actions, .liff-swipe.is-open .liff-swipe-actions { visibility: visible; }
-.liff-swipe .card.card-bordered.liff-travel-card { position: relative; z-index: 1; box-shadow: none; user-select: none; transition: transform .2s ease; }
+.liff-swipe .card.card-bordered.liff-travel-card { position: relative; z-index: 1; box-shadow: none; user-select: none; cursor: pointer; transition: transform .2s ease; }
 .liff-swipe.is-swiping .card.card-bordered.liff-travel-card { transition: none; }
+.btn.liff-swipe-more { position: absolute; top: 1.25rem; right: 2px; z-index: 1; height: 2.075rem; }
+.btn.liff-swipe-more i { color: var(--bs-gray-700); }
+.is-open .btn.liff-swipe-more { background-color: var(--bs-gray-200); }
+.is-open .btn.liff-swipe-more i { color: var(--bs-gray-900); }
 </style>
 
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
@@ -1463,7 +1467,8 @@
 						</button>
 					</div>
 					<div class="card card-bordered liff-travel-card">
-						<div class="card-body d-flex align-items-stretch gap-4 p-5">
+						<button type="button" class="btn btn-icon w-20px liff-swipe-more" aria-label="More"><i class="ki-solid ki-dots-vertical fs-2"></i></button>
+						<div class="card-body d-flex align-items-stretch gap-4 p-5 pe-8">
 							<label class="d-flex flex-column align-items-center justify-content-center mb-0 pe-4 border-end border-gray-200 flex-shrink-0">
 								<span class="form-check form-check-custom">
 									<input class="form-check-input row-checkbox"
@@ -1618,7 +1623,8 @@
 						</a>
 					</div>
 					<div class="card card-bordered liff-travel-card">
-						<div class="card-body d-flex align-items-stretch gap-4 p-5">
+						<button type="button" class="btn btn-icon w-20px liff-swipe-more" aria-label="More"><i class="ki-solid ki-dots-vertical fs-2"></i></button>
+						<div class="card-body d-flex align-items-stretch gap-4 p-5 pe-8">
 							<div class="d-flex flex-column align-items-center justify-content-center gap-3 pe-4 border-end border-gray-200 flex-shrink-0">
 								<span class="fw-medium text-gray-900 fs-5 lh-1">#${row.expense_group_id}</span>
 								<c:choose>
@@ -2102,6 +2108,7 @@ function confirmCancelGroup(btn, groupId) {
 
 let swipeDrag = null;
 let hasSwiped = false;
+const swipeHasMouse = window.matchMedia('(hover: hover) and (pointer: fine)');
 
 function swipeActionsWidth(swipe) {
     return swipe.querySelector('.liff-swipe-actions').offsetWidth;
@@ -2138,37 +2145,57 @@ function endSwipe() {
     swipeDrag = null;
 }
 
+function toggleSwipe(swipe) {
+    const open = !swipe.classList.contains('is-open');
+    closeAllSwipes(swipe);
+    swipe.classList.toggle('is-open', open);
+    setSwipeX(swipe, open ? -swipeActionsWidth(swipe) : 0);
+}
+
+function startSwipe(e, x, y) {
+    hasSwiped = false;
+    const swipe = e.target.closest('.liff-swipe');
+    if (!swipe) { closeAllSwipes(); return; }
+    if (e.target.closest('.liff-swipe-actions, label')) return;
+    const base = swipe.classList.contains('is-open') ? -swipeActionsWidth(swipe) : 0;
+    swipeDrag = { swipe: swipe, startX: x, startY: y, startTime: Date.now(), base: base, x: base, moved: false };
+}
+
+function moveSwipe(e, x, y) {
+    if (!swipeDrag) return;
+    const dx = x - swipeDrag.startX;
+    const dy = y - swipeDrag.startY;
+    if (!swipeDrag.moved) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        if (!e.cancelable || Math.abs(dx) < Math.abs(dy) * 0.6) { swipeDrag = null; closeAllSwipes(); return; }
+        swipeDrag.moved = true;
+        hasSwiped = true;
+        closeAllSwipes(swipeDrag.swipe);
+        swipeDrag.swipe.classList.add('is-swiping');
+    }
+    e.preventDefault();
+    swipeDrag.x = Math.min(0, Math.max(-swipeActionsWidth(swipeDrag.swipe), swipeDrag.base + dx));
+    setSwipeX(swipeDrag.swipe, swipeDrag.x);
+}
+
 function initSwipeActions() {
     document.addEventListener('touchstart', function (e) {
-        hasSwiped = false;
-        const swipe = e.target.closest('.liff-swipe');
-        if (!swipe) { closeAllSwipes(); return; }
-        if (e.target.closest('.liff-swipe-actions, label')) return;
-        const t = e.touches[0];
-        const base = swipe.classList.contains('is-open') ? -swipeActionsWidth(swipe) : 0;
-        swipeDrag = { swipe: swipe, startX: t.clientX, startY: t.clientY, startTime: Date.now(), base: base, x: base, moved: false };
+        startSwipe(e, e.touches[0].clientX, e.touches[0].clientY);
     }, { passive: true });
-
     document.addEventListener('touchmove', function (e) {
-        if (!swipeDrag) return;
-        const t = e.touches[0];
-        const dx = t.clientX - swipeDrag.startX;
-        const dy = t.clientY - swipeDrag.startY;
-        if (!swipeDrag.moved) {
-            if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-            if (!e.cancelable || Math.abs(dx) < Math.abs(dy) * 0.6) { swipeDrag = null; closeAllSwipes(); return; }
-            swipeDrag.moved = true;
-            hasSwiped = true;
-            closeAllSwipes(swipeDrag.swipe);
-            swipeDrag.swipe.classList.add('is-swiping');
-        }
-        e.preventDefault();
-        swipeDrag.x = Math.min(0, Math.max(-swipeActionsWidth(swipeDrag.swipe), swipeDrag.base + dx));
-        setSwipeX(swipeDrag.swipe, swipeDrag.x);
+        moveSwipe(e, e.touches[0].clientX, e.touches[0].clientY);
     }, { passive: false });
-
     document.addEventListener('touchend', endSwipe);
     document.addEventListener('touchcancel', endSwipe);
+
+    document.addEventListener('mousedown', function (e) {
+        if (e.button !== 0 || !swipeHasMouse.matches) return;
+        startSwipe(e, e.clientX, e.clientY);
+    });
+    document.addEventListener('mousemove', function (e) {
+        moveSwipe(e, e.clientX, e.clientY);
+    });
+    document.addEventListener('mouseup', endSwipe);
 }
 
 function initBrowserNavigation() {
@@ -2219,8 +2246,7 @@ document.addEventListener('DOMContentLoaded', function () {
     $(document).on('click', '.liff-swipe .liff-travel-card', function (e) {
         if ($(e.target).closest('label').length) return;
         if (hasSwiped) return;
-        const swipe = this.closest('.liff-swipe');
-        if (swipe.classList.contains('is-open')) closeSwipe(swipe);
+        toggleSwipe(this.closest('.liff-swipe'));
     });
 
     initDeleteExpense();

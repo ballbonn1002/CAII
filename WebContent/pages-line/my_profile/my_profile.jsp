@@ -466,7 +466,27 @@
 
 	var newsCarousel = document.getElementById('newsCarousel');
 	if (newsCarousel) bootstrap.Carousel.getOrCreateInstance(newsCarousel, { interval: false, touch: true });
-	$('#newsCarousel').on('click', '.liff-home-card', function () { $(this).addClass('is-pressed'); });
+	var newsDragX = null;
+	var hasNewsDragged = false;
+	$('#newsCarousel').on('mousedown', function (e) {
+		if (e.button !== 0 || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+		e.preventDefault();
+		newsDragX = e.clientX;
+		hasNewsDragged = false;
+	});
+	$(document).on('mouseup', function (e) {
+		if (newsDragX === null) return;
+		var dx = e.clientX - newsDragX;
+		newsDragX = null;
+		if (Math.abs(dx) < 40) return;
+		hasNewsDragged = true;
+		var carousel = bootstrap.Carousel.getOrCreateInstance(newsCarousel);
+		if (dx < 0) carousel.next(); else carousel.prev();
+	});
+	$('#newsCarousel').on('click', '.liff-home-card', function (e) {
+		if (hasNewsDragged) { e.preventDefault(); hasNewsDragged = false; return; }
+		$(this).addClass('is-pressed');
+	});
 
 	function showMain(show) {
 		$('#profileMain').toggleClass('d-none', !show);
