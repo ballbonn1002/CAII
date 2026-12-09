@@ -296,7 +296,7 @@
 								<c:forEach var="item" items="${borrowList}" varStatus="borrowStatus">
 									<c:if test="${not borrowStatus.first}"><div class="separator"></div></c:if>
 									<div class="d-flex flex-column gap-2 liff-borrow-row">
-										<span class="fs-5 fw-bold text-gray-900 text-truncate">${empty item.item_no ? '-' : fn:escapeXml(item.item_no)} - ${empty item.name ? '-' : fn:escapeXml(item.name)}</span>
+										<span class="fs-5 fw-bold text-gray-900 text-truncate"><span class="text-gray-700">${empty item.item_no ? '-' : fn:escapeXml(item.item_no)} - </span>${empty item.name ? '-' : fn:escapeXml(item.name)}</span>
 										<div class="d-flex flex-column gap-1 fs-7 text-gray-600">
 											<span class="d-flex align-items-center gap-2"><i class="ki-duotone ki-notepad fs-5"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span><span class="path5"></span></i>${not empty item.remark ? fn:escapeXml(item.remark) : (not empty item.detail ? fn:escapeXml(item.detail) : '-')}</span>
 												<span class="d-flex align-items-center gap-2"><i class="ki-duotone ki-geolocation fs-5"><span class="path1"></span><span class="path2"></span></i>${empty item.location ? '-' : fn:escapeXml(item.location)}</span>
