@@ -63,7 +63,7 @@
 			<jsp:include page="/pages-line/cube_token/liff_token_ranking_card.jsp" />
 		</div>
 
-		<div class="card card-bordered rounded-4 px-5 py-4">
+		<div class="card card-bordered rounded-4 p-7">
 			<h3 class="fs-3 fw-bold mb-2" style="color: var(--bs-red);">Other Ranking</h3>
 			<div id="rankingOthers" data-user-id="${fn:escapeXml(onlineUser.id)}">
 				<div class="liff-rank-list-row"><span class="liff-skel w-100 h-40px"></span></div>

@@ -14,8 +14,8 @@
 #profileDetail.liff-home { --liff-home-abstract-opacity: .2; }
 .liff-home-head { position: relative; isolation: isolate; overflow: hidden; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: calc(2rem + max(22px, env(safe-area-inset-top, 0px))) 19.5px calc(1.875rem + 32px); color: #071437; background: linear-gradient(119deg, #FCE8E9 30%, #D9232E 100%); }
 .liff-home-head::before { content: ""; position: absolute; top: -227px; top: calc(100cqw * -227 / 393); right: 0; bottom: 0; left: 0; z-index: -1; pointer-events: none; background: url('${ctx}/assets/media/svg/shapes/abstract-5.svg') center top / 151% auto no-repeat; opacity: var(--liff-home-abstract-opacity); }
-.liff-profile-head::before { top: -158px; right: -20px; left: -8px; top: calc(100cqw * -158 / 393); right: calc(100cqw * -20 / 393); left: calc(100cqw * -8 / 393); }
 .liff-profile-head { flex-direction: column; align-items: stretch; background: linear-gradient(151deg, #B91F28 20%, #D9232E 40%, #D9232E 65%, #FCE8E9 100%); }
+.liff-profile-head::before { top: -158px; right: -20px; left: -8px; top: calc(100cqw * -158 / 393); right: calc(100cqw * -20 / 393); left: calc(100cqw * -8 / 393); }
 #btnProfileBack.liff-back-btn { background: transparent; border-color: transparent; }
 .liff-home-name { font-size: 22.75px; font-weight: 700; line-height: 1.21; overflow-wrap: anywhere; }
 .liff-home-body { position: relative; margin-top: -32px; background: var(--bs-body-bg); border-radius: 32px 32px 0 0; padding: 19.5px 19.5px 0; display: flex; flex-direction: column; gap: 19.5px; }
@@ -23,21 +23,21 @@
 .liff-profile-avatar { width: 65px; height: 65px; border-radius: 50%; object-fit: cover; border: 1px solid #FFFFFF; }
 .liff-profile-avatar-lg { width: 90px; height: 90px; border: 2px solid var(--bs-gray-300); }
 .liff-profile-initial { display: inline-flex; align-items: center; justify-content: center; background: var(--bs-primary-light); color: var(--bs-primary); font-weight: 600; font-size: 1.5rem; }
-.liff-borrow-head { background: #FFF2F2; padding: 13px; display: flex; align-items: center; gap: .5rem; color: #071437; font-weight: 600; }
-.liff-borrow-icon { width: 38px; height: 38px; border-radius: 7.6px; background: var(--bs-danger-light); display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .liff-token-card { background: url('${ctx}/assets/media/svg/shapes/wave-bg-red.svg') right top / cover no-repeat, conic-gradient(from 180deg at 50% 50%, #D9232E 0deg, #F04449 133.27deg, #F04449 221.54deg, #D9232E 360deg); color: #FFFFFF; }
 .liff-token-num { font-family: Inter, Helvetica, sans-serif; font-weight: 600; line-height: 1; }
 .liff-info-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--bs-gray-200); }
 .liff-info-row:last-child { border-bottom: 0; }
 .liff-info-row .symbol-label .ki-duotone { font-size: 20px; }
-.nav-line-tabs.liff-profile-tabs .nav-item .nav-link.active, .nav-line-tabs.liff-profile-tabs .nav-item .nav-link:hover:not(.disabled), .nav-line-tabs.liff-profile-tabs .nav-item.show .nav-link { color: var(--bs-red); border-bottom-color: var(--bs-red); }
 .liff-info-row > span:last-child { text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.liff-borrow-head { background: var(--bs-warning-bg-subtle); padding: 13px; display: flex; align-items: center; gap: .5rem; color: #071437; font-weight: 600; }
+.liff-borrow-icon { width: 38px; height: 38px; border-radius: 7.6px; background: var(--bs-danger-light); display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .liff-borrow-row { padding-block: 19.5px; }
 .liff-borrow-name { cursor: pointer; }
 .liff-borrow-name:hover { color: var(--bs-gray-900); }
+.nav-line-tabs.liff-profile-tabs .nav-item .nav-link.active, .nav-line-tabs.liff-profile-tabs .nav-item .nav-link:hover:not(.disabled), .nav-line-tabs.liff-profile-tabs .nav-item.show .nav-link { color: var(--bs-red); border-bottom-color: var(--bs-red); }
+.liff-field-row:has(.input-error) { border-bottom-color: var(--bs-danger); }
 .liff-news-img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .liff-news-img-blank { object-fit: contain; padding: 2rem; background: var(--bs-gray-100); }
-.liff-field-row:has(.input-error) { border-bottom-color: var(--bs-danger); }
 .liff-news-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; line-height: 1.4; min-height: 2.8em; }
 .liff-news-carousel .carousel-indicators [data-bs-target] { width: 8px; height: 8px; margin: 0 4px; border: 0; border-radius: 4px; background-color: var(--bs-red); transition: width .3s ease, opacity .3s ease; }
 .liff-news-carousel .carousel-indicators .active { width: 24px; }
@@ -76,7 +76,7 @@
 			</button>
 		</div>
 
-		<div class="liff-home-body">
+		<div class="liff-home-body pb-5">
 
 			<c:set var="actionCount" value="0" />
 			<c:forEach var="item" items="${borrowList}">
@@ -89,7 +89,7 @@
 			<div class="liff-home-card">
 				<div class="liff-borrow-head fs-3 justify-content-between">
 					<span>Action Required</span>
-					<span class="badge badge-danger badge-circle">${actionCount}</span>
+					<span class="badge badge-circle text-white fs-8 fw-semibold" style="background: var(--bs-yellow); font-family: Inter, Helvetica, sans-serif; line-height: 12px;">${actionCount}</span>
 				</div>
 				<div class="d-flex flex-column gap-4 p-6">
 					<c:forEach var="item" items="${borrowList}">
@@ -101,7 +101,7 @@
 								<div class="d-flex flex-column flex-grow-1 min-w-0">
 									<a href="javascript:void(0)" class="liff-borrow-name d-block fs-6 fw-semibold text-gray-900 text-decoration-none text-truncate">${empty item.name ? '-' : fn:escapeXml(item.name)}</a>
 									<span class="fs-7 text-gray-500">${empty item.item_no ? '-' : fn:escapeXml(item.item_no)}</span>
-									<span class="d-flex align-items-center gap-1 fs-7 text-gray-800"><i class="ki-duotone ki-calendar-2 fs-6"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span><span class="path5"></span></i><fmt:formatDate value="${item.time_create}" pattern="d MMM yy, HH:mm" /></span>
+									<span class="d-flex align-items-center gap-1 fs-7 text-gray-800"><i class="ki-duotone ki-calendar-2 fs-6"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span><span class="path5"></span></i><fmt:formatDate value="${item.time_create}" pattern="d MMM yyyy, H:mm" /></span>
 								</div>
 								<button type="button" class="liff-borrow-action btn btn-sm btn-success flex-shrink-0" data-borrow-id="${item.borrow_id}">${needReceive ? 'Confirm Receive' : 'Return'}</button>
 							</div>
@@ -296,11 +296,13 @@
 								<c:forEach var="item" items="${borrowList}" varStatus="borrowStatus">
 									<c:if test="${not borrowStatus.first}"><div class="separator"></div></c:if>
 									<div class="d-flex flex-column gap-2 liff-borrow-row">
-										<div class="d-flex justify-content-between align-items-start gap-3">
-											<div class="d-flex flex-column flex-grow-1 min-w-0">
-												<span class="fs-5 fw-bold text-gray-900 text-truncate">${empty item.name ? '-' : fn:escapeXml(item.name)}</span>
-												<span class="fs-7 text-gray-500">${empty item.item_no ? '-' : fn:escapeXml(item.item_no)}</span>
-											</div>
+										<span class="fs-5 fw-bold text-gray-900 text-truncate">${empty item.item_no ? '-' : fn:escapeXml(item.item_no)} - ${empty item.name ? '-' : fn:escapeXml(item.name)}</span>
+										<div class="d-flex flex-column gap-1 fs-7 text-gray-600">
+											<span class="d-flex align-items-center gap-2"><i class="ki-duotone ki-notepad fs-5"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span><span class="path5"></span></i>${not empty item.remark ? fn:escapeXml(item.remark) : (not empty item.detail ? fn:escapeXml(item.detail) : '-')}</span>
+												<span class="d-flex align-items-center gap-2"><i class="ki-duotone ki-geolocation fs-5"><span class="path1"></span><span class="path2"></span></i>${empty item.location ? '-' : fn:escapeXml(item.location)}</span>
+											<span class="d-flex align-items-center gap-2"><i class="ki-duotone ki-calendar fs-5"><span class="path1"></span><span class="path2"></span></i><c:choose><c:when test="${empty item.date_start}">-</c:when><c:otherwise><fmt:formatDate value="${item.date_start}" pattern="d MMM yyyy" /></c:otherwise></c:choose></span>
+										</div>
+										<div>
 											<c:choose>
 												<c:when test="${item.status == 'R'}"><span class="badge badge-lg bg-success text-white fs-6 py-2 flex-shrink-0">Returned</span></c:when>
 												<c:when test="${item.status == 'B' and not empty item.user_receive}"><span class="badge badge-lg bg-primary text-white fs-6 py-2 flex-shrink-0">Received</span></c:when>
@@ -310,10 +312,6 @@
 												<c:when test="${item.status == 'T'}"><span class="badge badge-lg bg-warning text-white fs-6 py-2 flex-shrink-0">Waiting for Return</span></c:when>
 												<c:otherwise><span class="badge badge-lg bg-light-secondary text-gray-600 fs-6 py-2 flex-shrink-0">-</span></c:otherwise>
 											</c:choose>
-										</div>
-										<div class="d-flex align-items-center justify-content-between flex-wrap column-gap-4 row-gap-1 fs-7 text-gray-600">
-											<span class="d-flex align-items-center gap-2"><i class="ki-duotone ki-geolocation fs-5"><span class="path1"></span><span class="path2"></span></i>${empty item.location ? '-' : fn:escapeXml(item.location)}</span>
-											<span class="d-flex align-items-center gap-2"><i class="ki-duotone ki-calendar fs-5"><span class="path1"></span><span class="path2"></span></i><c:choose><c:when test="${empty item.time_create}">-</c:when><c:otherwise><fmt:formatDate value="${item.time_create}" pattern="d MMM yy, HH:mm" /></c:otherwise></c:choose></span>
 										</div>
 									</div>
 								</c:forEach>
