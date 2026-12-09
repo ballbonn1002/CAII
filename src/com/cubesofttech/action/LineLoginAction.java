@@ -62,13 +62,18 @@ public class LineLoginAction extends ActionSupport {
         // create State for protect CSRF
         String state = UUID.randomUUID().toString();
         ServletActionContext.getRequest().getSession().setAttribute("line_state", state);
+        // add liff binding
+        String platform = ServletActionContext.getRequest().getParameter("pf");
+        ServletActionContext.getRequest().getSession().setAttribute("platform", "l".equals(platform) ? platform : null);
 
         authUrl = "https://access.line.me/oauth2/v2.1/authorize"
                 + "?response_type=code"
                 + "&client_id=" + CHANNEL_ID
                 + "&redirect_uri=" + CALLBACK_URL
                 + "&state=" + state
-                + "&scope=profile%20openid"; // get user profile
+                // + "&scope=profile%20openid"; // get user profile
+                + "&scope=profile%20openid" // get user profile
+                + ("l".equals(platform) ? "&platform=" + platform : ""); // add liff binding
                 
         return "redirect";
     }
@@ -82,10 +87,17 @@ public class LineLoginAction extends ActionSupport {
         String state = request.getParameter("state");
         String sessionState = (String) request.getSession().getAttribute("line_state");
         User onlineUser = (User) request.getSession().getAttribute("onlineUser");
+        // add liff binding
+        String platform = (String) request.getSession().getAttribute("platform");
+        request.getSession().removeAttribute("platform");
 
         // Check status State (protect CSRF)
         if (state == null || !state.equals(sessionState)) {
             addActionError("Invalid State.");
+            // add liff binding
+            if ("l".equals(platform)) {
+                return "liff_error";
+            }
             return ERROR;
         }
 
@@ -110,17 +122,34 @@ public class LineLoginAction extends ActionSupport {
                 	String webLinelogin = constant.getWebLinelogin();
         			request.setAttribute("webLinelogin", webLinelogin);
             		addActionError("This account is bound, Please unbound last account before binding new account.");
+                    // add liff binding
+                    if ("l".equals(platform)) {
+                        return "liff_error_callback";
+                    }
                     return "error_callback";
+                }
+
+                // add liff binding
+                if ("l".equals(platform)) {
+                    return "liff_success";
                 }
 
                 return SUCCESS;
             } catch (Exception e) {
                 addActionError("Failed to authenticate with LINE.");
                 e.printStackTrace();
+                // add liff binding
+                if ("l".equals(platform)) {
+                    return "liff_error";
+                }
                 return ERROR;
             }
         }
         
+        // add liff binding
+        if ("l".equals(platform)) {
+            return "liff_error";
+        }
         return ERROR;
     }
 
@@ -200,6 +229,8 @@ public class LineLoginAction extends ActionSupport {
     }
     
     public String unbound() {
+        // add liff binding
+        String platform = request.getParameter("pf");
     	try {
             String id = request.getParameter("id");
             log.debug(id);
@@ -214,13 +245,25 @@ public class LineLoginAction extends ActionSupport {
             	String webLinelogin = constant.getWebLinelogin();
     			request.setAttribute("webLinelogin", webLinelogin);
             	addActionError("No account binding, Please bind account.");
+                // add liff binding
+                if ("l".equals(platform)) {
+                    return "liff_error_unbound";
+                }
                 return "error_unbound";
             }
             
 
+            // add liff binding
+            if ("l".equals(platform)) {
+                return "liff_success";
+            }
             return SUCCESS;
         } catch (Exception e) {
             e.printStackTrace();
+            // add liff binding
+            if ("l".equals(platform)) {
+                return "liff_error";
+            }
             return ERROR;
         }
     }

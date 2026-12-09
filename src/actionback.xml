@@ -2432,12 +2432,20 @@
             <result name="success" type="redirect">my_profile</result>
             <result name="error_callback" type="tiles">my_profile</result>
             <result name="error" type="redirect">my_profile</result>
+            <!-- add liff binding -->
+            <result name="liff_success" type="redirect">line_my_profile?lb=s</result>
+            <result name="liff_error_callback" type="redirect">line_my_profile?lb=b</result>
+            <result name="liff_error" type="redirect">line_my_profile?lb=f</result>
         </action>
         
         <action name="lineUnbound" class="com.cubesofttech.action.LineLoginAction" method="unbound">
             <result name="success" type="redirect">my_profile</result>
             <result name="error_unbound" type="tiles">my_profile</result>
             <result name="error" type="redirect">my_profile</result>
+            <!-- add liff binding -->
+            <result name="liff_success" type="redirect">line_my_profile?lb=u</result>
+            <result name="liff_error_unbound" type="redirect">line_my_profile</result>
+            <result name="liff_error" type="redirect">line_my_profile?lb=f</result>
         </action>
         
 		<action name="lineWebhook"

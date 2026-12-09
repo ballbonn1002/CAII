@@ -320,7 +320,7 @@
 					</div>
 
 					<div class="tab-pane fade" id="tabSecurity" role="tabpanel">
-						<div class="d-flex flex-column gap-8">
+						<div class="d-flex flex-column gap-6">
 							<div class="d-flex flex-column gap-4">
 								<div class="d-flex justify-content-between align-items-center gap-3">
 									<div class="d-flex flex-column min-w-0">
@@ -369,6 +369,8 @@
 								</form>
 							</div>
 
+							<div class="separator"></div>
+
 							<div class="d-flex flex-column gap-4">
 								<span class="fs-6 fw-bold text-gray-800">Signature</span>
 								<div id="securitySigView" class="d-flex flex-column gap-3 ${empty imgPathSignature ? 'd-none' : ''}">
@@ -385,6 +387,25 @@
 										<button type="button" id="btnSaveSignature" class="btn btn-success fw-medium" disabled>Save Signature</button>
 									</div>
 								</div>
+							</div>
+
+							<div class="separator"></div>
+
+							<div class="d-flex flex-column gap-4">
+								<span class="fs-6 fw-bold text-gray-800">Connect your LINE account</span>
+								<c:choose>
+									<c:when test="${empty user.line_id}">
+										<a href="${fn:escapeXml(webLinelogin)}?pf=l" class="btn btn-success fw-medium d-flex align-items-center justify-content-center gap-2"><img src="${ctx}/assets/media/svg/brand-logos/line.svg" alt="" class="w-20px h-20px" />Log in with LINE</a>
+									</c:when>
+									<c:otherwise>
+										<div class="liff-field-row border-bottom-0">
+											<label class="liff-field-label" for="lineUid">LINE UID</label>
+											<input type="text" class="form-control liff-field-value pe-none" id="lineUid" value="${fn:escapeXml(user.line_id)}" tabindex="-1" readonly />
+											<button type="button" id="btnCopyLineUid" class="btn btn-sm btn-icon" aria-label="Copy LINE UID"><i class="ki-duotone ki-copy fs-2 text-gray-400"></i></button>
+										</div>
+										<button type="button" id="btnUnlinkLine" class="btn btn-light-danger fw-medium d-flex align-items-center justify-content-center gap-2" data-user-id="${fn:escapeXml(user.id)}"><span class="w-20px h-20px flex-shrink-0" style="background-color: currentColor; -webkit-mask: url('${ctx}/assets/media/svg/brand-logos/line.svg') center / contain no-repeat; mask: url('${ctx}/assets/media/svg/brand-logos/line.svg') center / contain no-repeat;"></span>Unlink LINE account</button>
+									</c:otherwise>
+								</c:choose>
 							</div>
 						</div>
 					</div>
@@ -501,12 +522,19 @@
 	$('#btnProfileBack').on('click', function () { showMain(true); });
 
 	var params = new URLSearchParams(window.location.search);
-	if (params.get('saved') === 'signature') {
+	var saved = params.get('saved');
+	var lb = params.get('lb');
+	if (saved === 'signature' || lb) {
 		showMain(false);
 		var securityTab = document.querySelector('#profileDetail a[href="#tabSecurity"]');
 		if (securityTab) bootstrap.Tab.getOrCreateInstance(securityTab).show();
-		liffToastSuccess('Your signature has been saved.', 'Saved successfully!');
+		if (saved === 'signature') liffToastSuccess('Your signature has been saved.', 'Saved successfully!');
+		else if (lb === 's') liffToastSuccess('LINE account connected.', 'Connected');
+		else if (lb === 'u') liffToastSuccess('LINE account unlinked.', 'Unlinked');
+		else if (lb === 'b') liffToastError('This LINE account is already linked to another user.', 'Unable to connect');
+		else liffToastError('Something went wrong with LINE. Please try again.', 'Something went wrong');
 		params.delete('saved');
+		params.delete('lb');
 		var qs = params.toString();
 		history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : ''));
 	}
@@ -604,6 +632,47 @@
 					liffHideLoading();
 					liffToastError('Unable to save your signature. Please try again.', 'Save failed');
 				});
+		});
+	});
+
+	$('#btnCopyLineUid').on('click', function () {
+		var text = '#uid ' + $('#lineUid').val();
+		var copied = navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject();
+		copied.catch(function () {
+			var $tmp = $('<textarea readonly>').val(text).css({ position: 'fixed', opacity: 0 }).appendTo('body');
+			$tmp.trigger('select');
+			var isCopied = document.execCommand('copy');
+			$tmp.remove();
+			if (!isCopied) throw new Error('copy failed');
+		}).then(function () {
+			Swal.fire({
+				icon: 'success',
+				title: 'Copied',
+				text: 'Send it in the LINE OA chat.',
+				timer: 2000,
+				timerProgressBar: true,
+				showConfirmButton: false
+			});
+		}).catch(function () {
+			liffToastError('Unable to copy. Please try again.', 'Copy failed');
+		});
+	});
+
+	$('#btnUnlinkLine').on('click', function () {
+		var userId = $(this).attr('data-user-id');
+		Swal.fire({
+			title: 'Unlink LINE account?',
+			text: 'After unlinking, you need to connect your LINE account again.',
+			icon: 'warning',
+			showCancelButton: true,
+			confirmButtonText: 'Unlink',
+			cancelButtonText: 'Cancel',
+			buttonsStyling: false,
+			customClass: { confirmButton: 'btn btn-danger', cancelButton: 'btn btn-secondary' }
+		}).then(function (result) {
+			if (!result.isConfirmed) return;
+			liffShowLoading();
+			window.location.href = ctx + '/lineUnbound?id=' + encodeURIComponent(userId) + '&pf=l';
 		});
 	});
 
