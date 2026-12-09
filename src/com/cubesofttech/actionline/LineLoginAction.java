@@ -1,19 +1,9 @@
 package com.cubesofttech.actionline;
 
-import okhttp3.*;
-
-import com.cubesofttech.dao.UserDAO;
-import com.cubesofttech.model.User;
-import com.cubesofttech.service.LoginService;
-import com.cubesofttech.service.FileAttachmentService;
-import com.cubesofttech.system.Constant;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import com.opensymphony.xwork2.ActionSupport;
-
-import java.io.File;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import javax.servlet.http.HttpServletRequest;
@@ -22,6 +12,26 @@ import javax.servlet.http.HttpSession;
 import org.apache.log4j.Logger;
 import org.apache.struts2.ServletActionContext;
 import org.springframework.beans.factory.annotation.Autowired;
+
+import com.cubesofttech.dao.RoleAuthorizedObjectDAO;
+import com.cubesofttech.dao.UserDAO;
+import com.cubesofttech.dao.UserRoleDAO;
+import com.cubesofttech.model.RoleAuthorizedObject;
+import com.cubesofttech.model.User;
+import com.cubesofttech.model.UserRole;
+import com.cubesofttech.service.FileAttachmentService;
+import com.cubesofttech.service.LoginService;
+import com.cubesofttech.system.Constant;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.opensymphony.xwork2.ActionSupport;
+
+import okhttp3.FormBody;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
+import okhttp3.ResponseBody;
 
 public class LineLoginAction extends ActionSupport {
 
@@ -41,6 +51,12 @@ public class LineLoginAction extends ActionSupport {
     
     @Autowired
 	private UserDAO userDAO;
+    
+    @Autowired
+	private UserRoleDAO userRoleDAO;
+    
+    @Autowired
+	private RoleAuthorizedObjectDAO roleAuthorizedObjectDAO;
 
     @Autowired
 	private LoginService loginService;
@@ -234,6 +250,15 @@ public class LineLoginAction extends ActionSupport {
             HttpSession session = request.getSession();
             User user = userDAO.findByLine(lineId);
             
+            Set<String> userAuthority = new HashSet<>();
+			Constant.onlineUserList.add(user.getId());
+
+			List<RoleAuthorizedObject> roleAuthorizedObjectList = roleAuthorizedObjectDAO.findByRoleId(user.getRoleId());
+			userAuthority = loginService.addRoleByUserTable(roleAuthorizedObjectList, userAuthority);
+
+			List<UserRole> userRoleList = userRoleDAO.findByUserId(user.getId());
+			userAuthority = loginService.addRoleByUserRoleTabel(userRoleList, userAuthority);
+            
             if(user != null) {
             	String imgPath = null;
             	if (user.getPath() != null) {
@@ -245,6 +270,7 @@ public class LineLoginAction extends ActionSupport {
     			session.setAttribute("onlineUser", user);
     			// role ที่มีสิทธิ์ session.timeout.extended ได้ session timeout นานกว่าปกติ (ส่ง null ให้ query เอง)
     			loginService.applySessionTimeout(session, user, null);
+    			session.setAttribute("userAuthority", userAuthority);
 
     			switch (typeAction) {
     		    case "1":
