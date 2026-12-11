@@ -205,8 +205,7 @@
 									</div>
 								</div>
 								<div class="col-md-6">
-									<label class="form-label fw-medium text-gray-800 required">Default
-										select </label> <select name="type_of_ot" id="type_of_ot"
+									<label class="form-label fw-medium text-gray-800 required">Rate OT</label> <select name="type_of_ot" id="type_of_ot"
 										class="form-select form-select-lg" data-control="select2"
 										data-hide-search="true"
 										${overtime.status ne 'W' ? 'disabled' : ''}>

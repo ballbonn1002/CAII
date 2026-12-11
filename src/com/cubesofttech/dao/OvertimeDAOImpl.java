@@ -62,7 +62,12 @@ public class OvertimeDAOImpl implements OvertimeDAO {
 				+ "        appr.employee_id AS approver_employee_id, "
 				+ "        CASE WHEN (appr.name_en IS NOT NULL AND appr.name_en != '') "
 				+ "             THEN appr.name_en ELSE appr.name END AS approver_name, "
-				+ "        ot.approved_at AS approve_time " + " FROM overtime ot "
+				+ "        ot.approved_at AS approve_time, "
+				+ "        (SELECT GROUP_CONCAT(js.name_site ORDER BY js.name_site SEPARATOR '|') "
+				+ "           FROM job_site_team jst "
+				+ "           INNER JOIN job_site js ON js.id_sitejob = jst.id_sitejob "
+				+ "          WHERE jst.user_id = ot.user_id AND js.is_active = '1') AS site_names "
+				+ " FROM overtime ot "
 				+ " LEFT JOIN overtime_status s ON ot.status = s.status "
 				+ " LEFT JOIN user appr ON appr.id = ot.appr_user_id " + " WHERE 1=1 ";
 

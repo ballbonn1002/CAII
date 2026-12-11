@@ -105,6 +105,7 @@
 										class="text-start text-gray-500 fw-bold fs-7 text-uppercase gs-0 border-bottom border-gray-200">
 										<th class="min-w-100px w-100px text-center">#</th>
 										<th>Name</th>
+										<th>Job Site</th>
 										<th>Start Date OT</th>
 										<th>End Date OT</th>
 										<th style="text-transform: none !important;">Actual (Hr)</th>
@@ -131,6 +132,21 @@
 											<td class="text-center px-0 text-gray-900 fw-bold fs-7"></td>
 
 											<td>${thaiName}</td>
+
+											<td>
+												<div class="d-flex flex-column gap-2">
+													<c:choose>
+														<c:when test="${not empty ot.site_names}">
+															<c:forEach var="siteName" items="${fn:split(ot.site_names, '|')}">
+																<div>
+																	<span class="badge badge-lg badge-primary py-2"><c:out value="${siteName}" /></span>
+																</div>
+															</c:forEach>
+														</c:when>
+														<c:otherwise><span class="text-gray-900">-</span></c:otherwise>
+													</c:choose>
+												</div>
+											</td>
 
 											<td class="text-gray-900 fw-normal fs-6"><fmt:formatDate
 													value="${ot.start_time}" pattern="d MMM yyyy, H:mm" /></td>
@@ -343,7 +359,7 @@ $(document).ready(function () {
 	             className: "text-center align-middle px-0"
 	         },
 	         {
-	             targets: [1, 2, 3, 4, 5, 6],
+	             targets: [1, 2, 3, 4, 5, 6, 7],
 	             orderable: false,
 	             className: "align-middle"
 	         }
@@ -375,7 +391,7 @@ $(document).ready(function () {
         $(this).addClass('active');
 
         var statusKeyword = $(this).attr('data-status');
-        table.column(5).search(statusKeyword, true, false).draw();
+        table.column(6).search(statusKeyword, true, false).draw();
     });
 
     $('#statusTabs .nav-link.active').trigger('click');

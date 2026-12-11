@@ -326,10 +326,12 @@ public class OvertimeAction extends ActionSupport {
 						}
 					}
 
-					LocalDateTime start = overtime.getStart_time().toLocalDateTime();
-					LocalDateTime end = overtime.getEnd_time().toLocalDateTime();
-					BigDecimal type = calculateOTType(start, end);
-					overtime.setType_of_ot(type);
+					if (overtime.getType_of_ot() == null) {
+						LocalDateTime start = overtime.getStart_time().toLocalDateTime();
+						LocalDateTime end = overtime.getEnd_time().toLocalDateTime();
+						BigDecimal type = calculateOTType(start, end);
+						overtime.setType_of_ot(type);
+					}
 
 				}
 			}
