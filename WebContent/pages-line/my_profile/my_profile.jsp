@@ -386,18 +386,20 @@
 							<div class="separator"></div>
 
 							<div class="d-flex flex-column gap-4">
-								<span class="fs-6 fw-bold text-gray-800">Signature</span>
+								<div class="d-flex align-items-center justify-content-between">
+									<span class="fs-6 fw-bold text-gray-800">Signature</span>
+									<button type="button" id="btnSignSignature" class="btn btn-sm text-primary fw-medium d-flex align-items-center gap-1" style="background: var(--bs-primary-bg-subtle);"><i class="ki-duotone ki-file-up fs-4 text-primary"><span class="path1"></span><span class="path2"></span></i>${empty imgPathSignature ? 'Add Signature' : 'Change Signature'}</button>
+								</div>
 								<div id="securitySigView" class="d-flex flex-column gap-3 ${empty imgPathSignature ? 'd-none' : ''}">
 									<div class="liff-sig-box is-locked"><img id="securitySigImg" src="${fn:escapeXml(imgPathSignature)}" alt="Signature" /></div>
-									<button type="button" id="btnChangeSignature" class="btn btn-light fw-medium">Change Signature</button>
 								</div>
-								<div id="securitySigEdit" class="d-flex flex-column gap-3 ${empty imgPathSignature ? '' : 'd-none'}">
+								<div id="securitySigEdit" class="d-flex flex-column gap-3 d-none">
 									<jsp:include page="/pages-line/common/liff_signature_pad.jsp">
 										<jsp:param name="editable" value="true" />
 										<jsp:param name="idPrefix" value="securitySig" />
 									</jsp:include>
 									<div class="liff-submit-bar mt-0">
-										<button type="button" id="btnCancelSignature" class="btn btn-light fw-medium ${empty imgPathSignature ? 'd-none' : ''}">Cancel</button>
+										<button type="button" id="btnCancelSignature" class="btn btn-light fw-medium">Cancel</button>
 										<button type="button" id="btnSaveSignature" class="btn btn-success fw-medium" disabled>Save Signature</button>
 									</div>
 								</div>
@@ -613,15 +615,22 @@
 	});
 
 	function showSecuritySigEdit(show) {
-		$('#securitySigView').toggleClass('d-none', show);
+		$('#securitySigView').toggleClass('d-none', show || !hasSignature);
+		$('#btnSignSignature').toggleClass('d-none', show);
 		$('#securitySigEdit').toggleClass('d-none', !show);
 		if (show) securitySigPad.clear();
 	}
 
-	$('#profileDetail a[href="#tabSecurity"]').on('shown.bs.tab', function () {
-		if (!$('#securitySigEdit').hasClass('d-none')) securitySigPad.clear();
+	// $('#profileDetail a[href="#tabSecurity"]').on('shown.bs.tab', function () {
+	// 	if (!$('#securitySigEdit').hasClass('d-none')) securitySigPad.clear();
+	// });
+
+	$('#profileDetail a[href="#tabSecurity"]').on('hide.bs.tab', function () {
+		showSecuritySigEdit(false);
+		closeResetPasswordForm();
 	});
-	$('#btnChangeSignature').on('click', function () { showSecuritySigEdit(true); });
+
+	$('#btnSignSignature').on('click', function () { showSecuritySigEdit(true); });
 	$('#btnCancelSignature').on('click', function () { showSecuritySigEdit(false); });
 
 	$('#btnSaveSignature').on('click', function () {
