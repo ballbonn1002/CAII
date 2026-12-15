@@ -100,7 +100,10 @@
 						<c:set var="needReturn" value="${item.status == 'T' and not empty item.user_delivery and not empty item.user_receive and empty item.user_return and empty item.user_return_receive}" />
 						<c:if test="${needReceive or needReturn}">
 							<div class="liff-borrow-action-row d-flex align-items-center gap-3">
-								<span class="liff-borrow-icon"><i class="ki-duotone ki-laptop fs-2 text-danger"><span class="path1"></span><span class="path2"></span></i></span>
+								<c:choose>
+									<c:when test="${not empty item.equipment_id}"><span class="liff-borrow-icon" style="background: var(--bs-primary-light);"><i class="ki-duotone ki-monitor-mobile fs-2 text-primary"><span class="path1"></span><span class="path2"></span></i></span></c:when>
+									<c:otherwise><span class="liff-borrow-icon" style="background: var(--bs-warning-light);"><i class="ki-duotone ki-lots-shopping fs-2 text-warning"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span><span class="path5"></span><span class="path6"></span><span class="path7"></span><span class="path8"></span></i></span></c:otherwise>
+								</c:choose>
 								<div class="d-flex flex-column flex-grow-1 min-w-0">
 									<a href="javascript:void(0)" class="liff-borrow-name d-block fs-6 fw-semibold text-gray-900 text-decoration-none text-truncate">${empty item.name ? '-' : fn:escapeXml(item.name)}</a>
 									<span class="fs-7 text-gray-500">${empty item.item_no ? '-' : fn:escapeXml(item.item_no)}</span>
@@ -456,16 +459,10 @@
 						<c:if test="${needReceive or needReturn}">
 							<div class="liff-borrow-modal-item d-flex flex-column gap-4 border border-warning rounded-2 p-4" data-borrow-id="${item.borrow_id}">
 								<div class="d-flex align-items-center gap-3">
-									<span class="liff-borrow-icon">
-										<c:choose>
-											<c:when test="${item.type eq 'c'}"><i class="ki-duotone ki-laptop fs-2 text-danger"><span class="path1"></span><span class="path2"></span></i></c:when>
-											<c:when test="${item.type eq 'in'}"><i class="ki-duotone ki-keyboard fs-2 text-danger"><span class="path1"></span><span class="path2"></span></i></c:when>
-											<c:when test="${item.type eq 'L' or item.type eq 'sl'}"><i class="ki-duotone ki-verify fs-2 text-danger"><span class="path1"></span><span class="path2"></span></i></c:when>
-											<c:when test="${item.type eq 'Mob'}"><i class="ki-duotone ki-phone fs-2 text-danger"><span class="path1"></span><span class="path2"></span></i></c:when>
-											<c:when test="${item.type eq 'p'}"><i class="ki-duotone ki-wifi-square fs-2 text-danger"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></i></c:when>
-											<c:otherwise><i class="ki-duotone ki-dots-square fs-2 text-danger"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></i></c:otherwise>
-										</c:choose>
-									</span>
+									<c:choose>
+										<c:when test="${not empty item.equipment_id}"><span class="liff-borrow-icon" style="background: var(--bs-primary-light);"><i class="ki-duotone ki-monitor-mobile fs-2 text-primary"><span class="path1"></span><span class="path2"></span></i></span></c:when>
+										<c:otherwise><span class="liff-borrow-icon" style="background: var(--bs-warning-light);"><i class="ki-duotone ki-lots-shopping fs-2 text-warning"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span><span class="path5"></span><span class="path6"></span><span class="path7"></span><span class="path8"></span></i></span></c:otherwise>
+									</c:choose>
 									<div class="d-flex flex-column min-w-0">
 										<span class="fs-6 fw-semibold text-gray-900 text-break">${fn:escapeXml(item.item_no)} ${fn:escapeXml(item.name)}</span>
 										<c:choose>
