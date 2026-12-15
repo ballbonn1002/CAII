@@ -2,9 +2,12 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
+<%@ taglib uri="/WEB-INF/tlds/permission.tld" prefix="perm"%>
 <fmt:setLocale value="en_US" />
 
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
+<c:set var="serverMonth"><%= java.time.LocalDate.now().getMonthValue() %></c:set>
+<%-- test mock jan <c:set var="serverMonth" value="1" /> --%>
 <c:set var="displayName" value="${not empty user.nameEN ? user.nameEN : (not empty user.name ? user.name : '-')}" />
 <c:set var="workTypeText" value="${user.workType == 1 ? 'On-site' : (user.workType == 2 ? 'WFH' : 'Head Office')}" />
 
@@ -111,11 +114,17 @@
 			</div>
 			</c:if>
 
+			<perm:permission object="line.cubetoken.view">
 			<div class="liff-home-card liff-token-card">
 				<div class="d-flex flex-column px-5 py-6" style="gap: 22.75px;">
 					<div class="d-flex justify-content-between align-items-center gap-3">
 						<span class="d-flex align-items-center gap-2 fs-3 fw-semibold"><i class="ki-duotone ki-cube-2 fs-2 text-white"><span class="path1"></span><span class="path2"></span><span class="path3"></span></i>My Cube Token</span>
-						<span id="tokenRank" class="badge bg-transparent border border-white fs-5 text-white"><span class="liff-skel w-80px"></span></span>
+						<perm:permission object="line.ranking.view">
+						<c:choose>
+							<c:when test="${serverMonth == 1}"><span class="badge bg-transparent border border-white fs-5 text-white">Ranking opens Feb</span></c:when>
+							<c:otherwise><span id="tokenRank" class="badge bg-transparent border border-white fs-5 text-white"><span class="liff-skel w-80px"></span></span></c:otherwise>
+						</c:choose>
+						</perm:permission>
 					</div>
 					<div class="d-flex justify-content-around">
 						<div class="d-flex flex-column align-items-center gap-2">
@@ -134,10 +143,15 @@
 					<%-- <a href="${ctx}/privilegePage" class="d-block text-center fs-5 fw-semibold text-white">Go to Redeem &gt;</a> --%>
 				</div>
 			</div>
+			</perm:permission>
 
+			<c:if test="${serverMonth != 1}">
+			<perm:permission object="line.ranking.view">
 			<a href="${ctx}/line_cubeTokenRankingPage" class="liff-home-card d-block text-reset" onclick="liffShowLoading();">
 				<jsp:include page="/pages-line/cube_token/liff_token_ranking_card.jsp" />
 			</a>
+			</perm:permission>
+			</c:if>
 
 			<jsp:useBean id="newsNow" class="java.util.Date" />
 			<fmt:formatDate var="newsToday" value="${newsNow}" pattern="yyyy-MM-dd" />
@@ -787,7 +801,11 @@
 			});
 	}
 
-	Promise.allSettled([loadSummary(), loadRank(), loadTop3()]).then(liffHideLoading);
+	var loads = [];
+	if ($('#tokenMonthly').length) loads.push(loadSummary());
+	if ($('#tokenRank').length) loads.push(loadRank());
+	if ($('#leaderboardTop3').length) loads.push(loadTop3());
+	Promise.allSettled(loads).then(liffHideLoading);
 })();
 </script>
 

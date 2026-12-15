@@ -1454,3 +1454,9 @@ ALTER TABLE `stock`
     ADD KEY `idx_stock_product_direction` (`product_id`, `direction`);
     
 -- PROD 14 DEC 2026
+
+-- 15/12/2026 Phone: add permission LINE LIFF Home cards (line.cubetoken.view, line.ranking.view) in 'authorized_object' table, group 10 'LINE LIFF'
+INSERT INTO `authorized_object` (`authorized_object_id`, `name`, `description`, `active`, `time_create`, `time_update`, `authorized_object_group_id`)
+VALUES
+('line.cubetoken.view', 'line.cubetoken.view', 'เห็นการ์ด My Cube Token หน้า Home ใน LINE LIFF', '1', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, '10'),
+('line.ranking.view', 'line.ranking.view', 'เห็น My rank และการ์ด Cube Token Ranking หน้า Home ใน LINE LIFF', '1', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, '10');
