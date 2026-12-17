@@ -11,13 +11,6 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-<link href="${pageContext.request.contextPath}/assets/plugins/global/plugins.bundle.css" rel="stylesheet" />
-<link href="${pageContext.request.contextPath}/assets/css/style.bundle.css" rel="stylesheet" />
-<script src="${pageContext.request.contextPath}/assets/plugins/global/plugins.bundle.js"></script>
-<script src="${pageContext.request.contextPath}/assets/js/scripts.bundle.js"></script>
-
-<link href="${pageContext.request.contextPath}/assets/plugins/custom/datatables/datatables.bundle.css" rel="stylesheet" type="text/css" />
-<script src="${pageContext.request.contextPath}/assets/plugins/custom/datatables/datatables.bundle.js"></script>
 
 <style type="text/css">
 .select2-selection__clear { display: none !important; }
@@ -248,7 +241,7 @@
                                                               <div class="d-flex flex-column">
                                                                 <c:choose>
                                                                     <c:when test="${not empty user.ListUserImgPath}">
-                                                                        <div class="symbol-label"><img src="${pageContext.request.contextPath}${user.ListUserImgPath}" class="w-100 h-100 rounded-circle" style="object-fit: cover;" /></div>
+                                                                        <div class="symbol-label"><img src="${pageContext.request.contextPath}${user.ListUserImgPath}" loading="lazy" decoding="async" class="w-100 h-100 rounded-circle" style="object-fit: cover;" /></div>
                                                                     </c:when>
                                                                     <c:otherwise>
                                                                         <span class="symbol-label bg-light-primary text-primary fw-bold d-flex align-items-center justify-content-center">
@@ -352,7 +345,7 @@
 					                            <div class="symbol symbol-50px symbol-circle me-4">
 					                                <c:choose>
 					                                    <c:when test="${not empty user.ListUserImgPath}">
-					                                        <div class="symbol-label"><img src="${pageContext.request.contextPath}${user.ListUserImgPath}" class="w-100 h-100 rounded-circle" style="object-fit: cover;" /></div>
+					                                        <div class="symbol-label"><img src="${pageContext.request.contextPath}${user.ListUserImgPath}" loading="lazy" decoding="async" class="w-100 h-100 rounded-circle" style="object-fit: cover;" /></div>
 					                                    </c:when>
 					                                    <c:otherwise>
 					                                        <span class="symbol-label bg-light-primary text-primary fw-semibold fs-1 d-flex align-items-center justify-content-center">

@@ -131,7 +131,12 @@
 										<tr>
 											<td class="text-center px-0 text-gray-900 fw-bold fs-7"></td>
 
-											<td>${thaiName}</td>
+											<td>
+												<div>${thaiName}</div>
+												<c:if test="${not empty ot.position_name}">
+													<div class="text-gray-600 fs-7"><c:out value="${ot.position_name}" /></div>
+												</c:if>
+											</td>
 
 											<td>
 												<div class="d-flex flex-column gap-2">

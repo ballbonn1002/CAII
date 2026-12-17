@@ -66,7 +66,10 @@ public class OvertimeDAOImpl implements OvertimeDAO {
 				+ "        (SELECT GROUP_CONCAT(js.name_site ORDER BY js.name_site SEPARATOR '|') "
 				+ "           FROM job_site_team jst "
 				+ "           INNER JOIN job_site js ON js.id_sitejob = jst.id_sitejob "
-				+ "          WHERE jst.user_id = ot.user_id AND js.is_active = '1') AS site_names "
+				+ "          WHERE jst.user_id = ot.user_id AND js.is_active = '1') AS site_names, "
+				+ "        (SELECT p.name FROM user u "
+				+ "           INNER JOIN position p ON p.position_id = u.position_id "
+				+ "          WHERE u.id = ot.user_id LIMIT 1) AS position_name "
 				+ " FROM overtime ot "
 				+ " LEFT JOIN overtime_status s ON ot.status = s.status "
 				+ " LEFT JOIN user appr ON appr.id = ot.appr_user_id " + " WHERE 1=1 ";
