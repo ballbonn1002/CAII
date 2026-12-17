@@ -2185,15 +2185,21 @@ $(function () {
 	}
 
 	/* ---------- submit ---------- */
-	$("#submitBtn").click(function() {
+	// token อยู่ใน closure ของ $(function(){}) เรียกจาก console ตรงๆ ไม่ได้
+	// แนบ token เฉพาะตอนผู้ใช้กดปุ่มจริง (isTrusted) ถ้า script สั่ง .click() จะส่งไปแบบไม่มี token
+	// -> server ยังบันทึกให้ แต่ติดป้าย TOKEN_MISSING ไว้ให้ HR ตรวจ (ดู ClickTokenUtil)
+	var clickToken = "${clickToken}";
+
+	$("#submitBtn").click(function(e) {
 		const workType = $("input[name='workType']:checked").val();
 		const checkType = $("input[name='checkType']:checked").val();
+		const isRealClick = !!(e.originalEvent && e.originalEvent.isTrusted);
 		const $btn = $(this).prop("disabled", true);
 
-		saveCheckInOut(workType, checkType, "normal", $btn);
+		saveCheckInOut(workType, checkType, "normal", $btn, isRealClick ? clickToken : null);
 	});
 
-	function saveCheckInOut(workType, checkType, mode, $btn) {
+	function saveCheckInOut(workType, checkType, mode, $btn, token) {
 		const data = buildCheckRequest(checkType, workType, mode);
 
 		var loadingEl = $("<div>")
@@ -2226,7 +2232,9 @@ $(function () {
 			type: "POST",
 			dataType: "json",
 			data: data,
+			headers: token ? { "X-Click-Token": token } : {},
 			success: function (res) {
+				if (res.nextToken) { clickToken = res.nextToken; } // token ใช้ได้ครั้งเดียว รับใบใหม่มาเก็บแทน
 				let type = res.type === "1" ? "Check-in" : "Check-out";
 				if (res.status === "success") {
 					liffToastSuccess(type + " : " + res.time, "Saved successfully!");
