@@ -418,8 +418,8 @@
 									</c:when>
 									<c:otherwise>
 										<div class="liff-field-row border-bottom-0">
-											<label class="liff-field-label" for="lineUid">LINE UID</label>
-											<input type="text" class="form-control liff-field-value pe-none" id="lineUid" value="${fn:escapeXml(user.line_id)}" tabindex="-1" readonly />
+											<span class="liff-field-label">UID</span>
+											<div class="form-control liff-field-value d-flex justify-content-end text-gray-600" id="lineUid"><span class="text-truncate">${fn:escapeXml(fn:substring(user.line_id, 0, fn:length(user.line_id) - 6))}</span><span class="flex-shrink-0">${fn:escapeXml(fn:substring(user.line_id, fn:length(user.line_id) - 6, fn:length(user.line_id)))}</span></div>
 											<button type="button" id="btnCopyLineUid" class="btn btn-sm btn-icon" aria-label="Copy LINE UID"><i class="ki-duotone ki-copy fs-2 text-gray-400"></i></button>
 										</div>
 										<button type="button" id="btnUnlinkLine" class="btn btn-light-danger fw-medium d-flex align-items-center justify-content-center gap-2" data-user-id="${fn:escapeXml(user.id)}"><span class="w-20px h-20px flex-shrink-0" style="background-color: currentColor; -webkit-mask: url('${ctx}/assets/media/svg/brand-logos/line.svg') center / contain no-repeat; mask: url('${ctx}/assets/media/svg/brand-logos/line.svg') center / contain no-repeat;"></span>Unlink LINE account</button>
@@ -618,10 +618,6 @@
 		if (show) securitySigPad.clear();
 	}
 
-	// $('#profileDetail a[href="#tabSecurity"]').on('shown.bs.tab', function () {
-	// 	if (!$('#securitySigEdit').hasClass('d-none')) securitySigPad.clear();
-	// });
-
 	$('#profileDetail a[href="#tabSecurity"]').on('hide.bs.tab', function () {
 		showSecuritySigEdit(false);
 		closeResetPasswordForm();
@@ -656,7 +652,7 @@
 	});
 
 	$('#btnCopyLineUid').on('click', function () {
-		var text = '#uid ' + $('#lineUid').val();
+		var text = '#uid ' + $('#lineUid').text();
 		var copied = navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject();
 		copied.catch(function () {
 			var $tmp = $('<textarea readonly>').val(text).css({ position: 'fixed', opacity: 0 }).appendTo('body');

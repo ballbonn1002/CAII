@@ -988,7 +988,7 @@ body { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
 <%-- Note: line_profile: not now --%>
 <nav class="liff-nav">
 	<perm:permission object="line.checkin.view">
-		<a href="line_check_in_out" data-route="line_check_in_out">
+		<a href="line_check_in_out" data-route="line_check_in_out,line_check_in_out_test">
 			<i class="ki-duotone ki-time"><span class="path1"></span><span class="path2"></span></i>
 			<span>IN/OUT</span>
 		</a>

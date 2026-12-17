@@ -1488,17 +1488,24 @@ function updateClock() {
     $("#date").text(dateStr);
 }
 
-$("#submitBtn").click(function() {
+// ===== ลงเวลา =====
+// ครอบด้วย IIFE ให้ token กับฟังก์ชันส่งข้อมูลอยู่ใน closure เรียกจาก console ตรงๆ ไม่ได้
+// แนบ token เฉพาะตอนผู้ใช้กดปุ่มจริง (isTrusted) ถ้า script สั่ง .click() จะส่งไปแบบไม่มี token
+// -> server ยังบันทึกให้ แต่ติดป้าย TOKEN_MISSING ไว้ให้ HR ตรวจ (ดู ClickTokenUtil)
+(function () {
+var clickToken = "${clickToken}";
+$("#submitBtn").click(function(e) {
 	const userId = "${logonUser}";
 	const workType = $("input[name='workType']:checked").val();
 	const checkType = $("input[name='checkType']:checked").val();
 	const lat = $("input[name='latitude']").val();
 	const lng = $("input[name='longitude']").val();
+	const isRealClick = !!(e.originalEvent && e.originalEvent.isTrusted);
 	console.log(userId + "/" + workType + "/" + checkType);
-	saveCheckInOut(userId, workType, checkType, "normal", null, null, null, lat, lng);
+	saveCheckInOut(userId, workType, checkType, "normal", null, null, null, lat, lng, isRealClick ? clickToken : null);
 });
 
-function saveCheckInOut(userId, workType, checkType, mode, selectDate, selectTime, reason, lat, lng){
+function saveCheckInOut(userId, workType, checkType, mode, selectDate, selectTime, reason, lat, lng, token){
 	console.log(userId+"|"+workType+"|"+checkType+"|"+mode+"|"+selectDate+"|"+selectTime+"|"+reason);
 	toastr.options = {
 		"closeButton": false,
@@ -1550,7 +1557,7 @@ function saveCheckInOut(userId, workType, checkType, mode, selectDate, selectTim
 	if(checkType === "1"){
 		targetUrl = "saveCheckIn";
 	} else if(checkType === "2") {
-		targetUrl = "saveCheckOut"
+		targetUrl = "saveCheckOut";
 	}
 	
 	$.ajax({
@@ -1558,8 +1565,10 @@ function saveCheckInOut(userId, workType, checkType, mode, selectDate, selectTim
 	    type: "POST",
 	    dataType: "json",
 	    data: data,
+	    headers: token ? { "X-Click-Token": token } : {},
 	    success: function (res) {
 	    	console.log(res);
+	      	if (res.nextToken) { clickToken = res.nextToken; } // token ใช้ได้ครั้งเดียว รับใบใหม่มาเก็บแทน
 	      	let type = res.type === "1" ? "Check-in" : "Check-out";
 	      	if(res.status === "success"){
 	      		toastr.success(type + " : " + res.time, "Saved successfully!");
@@ -1580,6 +1589,7 @@ function saveCheckInOut(userId, workType, checkType, mode, selectDate, selectTim
 	    }
 	  });
 }
+})();
 </script>
 <script>
 var map, infoWindow, marker;
