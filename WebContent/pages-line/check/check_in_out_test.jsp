@@ -1966,7 +1966,7 @@ input[name="workType"] + .btn.bg-light i { color: var(--bs-gray-400); }
 
 <div class="liff-shell">
 
-	<h1 class="liff-page-title text-gray-700 mb-6 pt-6">Home</h1>
+	<h1 class="liff-page-title text-gray-700 mb-6 pt-6">Check In/Out</h1>
 
 	<!--begin::Work Hours card-->
 	<div class="card card-flush mb-7">
