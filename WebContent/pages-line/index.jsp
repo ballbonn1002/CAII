@@ -44,7 +44,11 @@
 <body id="kt_body" class="app-blank bgi-size-cover bgi-attachment-fixed bgi-position-center bgi-no-repeat"
       style="background-image: url('<%= bgImage %>'); background-size: cover; background-repeat: no-repeat; background-position: center center; background-color: transparent;">
 <!-- ⭐ ใช้ bgImage ที่เซ็ตไว้ด้านบน -->
+		<%-- LIFF ใช้ light theme --%>
+		<script>document.documentElement.setAttribute("data-bs-theme", "light");</script>
+		<!-- เดิม: theme light/dark ตาม CA2
 		<script>var defaultThemeMode = "light"; var themeMode; if ( document.documentElement ) { if ( document.documentElement.hasAttribute("data-bs-theme-mode")) { themeMode = document.documentElement.getAttribute("data-bs-theme-mode"); } else { if ( localStorage.getItem("data-bs-theme") !== null ) { themeMode = localStorage.getItem("data-bs-theme"); } else { themeMode = defaultThemeMode; } } if (themeMode === "system") { themeMode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-bs-theme", themeMode); }</script>
+		 -->
 		<!--end::Theme mode setup on page load-->
 		<!--begin::Root-->
 		<div class="d-flex flex-column flex-root" id="kt_app_root">

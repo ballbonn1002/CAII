@@ -309,8 +309,11 @@ function liffMountSelectDropdown(selectEl) {
 <%-- LIFF ไม่มี sidebar/header attribute = false --%>
 <body id="kt_app_body" data-kt-app-layout="light-sidebar" data-kt-app-header-fixed="false" data-kt-app-sidebar-enabled="false" data-kt-app-sidebar-fixed="false" data-kt-app-sidebar-hoverable="false" data-kt-app-sidebar-push-header="false" data-kt-app-sidebar-push-toolbar="false" data-kt-app-sidebar-push-footer="false" data-kt-app-toolbar-enabled="true" class="app-default">
 	<!--begin::Theme mode setup on page load-->
+	<%-- LIFF ใช้ light theme --%>
+	<script>document.documentElement.setAttribute("data-bs-theme", "light");</script>
+	<!-- เดิม: theme light/dark ตาม CA2
 	<script>
-			var defaultThemeMode = "light"; 
+			var defaultThemeMode = "light";
 			var themeMode; 
 			if ( document.documentElement ) {
 				if ( document.documentElement.hasAttribute("data-bs-theme-mode")) { 
@@ -325,9 +328,10 @@ function liffMountSelectDropdown(selectEl) {
 				if (themeMode === "system") { 
 					themeMode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; 
 				} 
-				document.documentElement.setAttribute("data-bs-theme", themeMode); 
+				document.documentElement.setAttribute("data-bs-theme", themeMode);
 			}
-	</script>
+	</script> -->
+	
 	<!--end::Theme mode setup on page load-->
 	<!--begin::App-->
 	<div class="d-flex flex-column flex-root app-root" id="kt_app_root">
