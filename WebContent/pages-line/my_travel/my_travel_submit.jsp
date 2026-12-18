@@ -160,7 +160,7 @@
 			<h3 class="page-heading fw-bold fs-4 text-gray-900 mb-4">Signature</h3>
 
 			<jsp:include page="/pages-line/common/liff_signature_pad.jsp">
-				<jsp:param name="signatureUrl" value="${empty signaturePath ? '' : ctx += signaturePath}" />
+				<jsp:param name="signatureUrl" value="${empty signaturePath ? '' : ctx}${signaturePath}" />
 				<jsp:param name="editable" value="${isSubmitMode}" />
 			</jsp:include>
 
