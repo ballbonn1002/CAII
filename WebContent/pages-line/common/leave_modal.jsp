@@ -136,7 +136,7 @@ function renderLeaveModalFiles(obj) {
 function setLeaveApprover(obj) {
 	$('#status_panel').show();
 	$('#approved_detail').show();
-	$('#aprName').text(obj.aprName);
+	$('#aprName').text((obj.aprEmpId ? obj.aprEmpId + ' - ' : '') + obj.aprName);
 	var updated = moment(obj.time_update, "DD MMM YYYY, HH:mm");
 	$('#timeupdate').text(updated.isValid() ? updated.format("D MMM YYYY , H:mm") : (obj.time_update || '-'));
 	$('#reason_s').text(obj.reason || '-');
