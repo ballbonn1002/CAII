@@ -900,6 +900,8 @@ function initHalfDay() {
 			$('#amount_sub').val(0);
 			$('#amount_hidden').val(0);
 			$('#amount_sub_hidden').val(0);
+			// คำนวณชั่วโมงจากช่องเวลาที่มีอยู่
+			if ($('#time_to').val()) $('#time_to').trigger('change');
 		} else if (this.value == 0) {
 			document.getElementById('time_from').disabled = true;
 			document.getElementById('time_to').disabled = true;
@@ -1205,7 +1207,7 @@ $(() => {
 			let halfDay = $('#halfDay').val();
 
 			// ลาครึ่งวัน/กำหนดเวลา: End Date = Start Date แม้ End Date ยังว่าง
-			if (halfDay !== "0" && from) {
+			if (halfDay !== "0") {
 				$('#date_to, #date_to_hidden').val($('#date_from').val());
 				to = from;
 			}
@@ -1408,11 +1410,12 @@ $(() => {
 
 			var $inputs = $('#date_from, #date_to');
 
-			// ล้างค่าที่เลือกไว้เดิม เพื่อให้ User เลือกใหม่ในช่วงปีที่ถูกต้อง
+			// ล้างค่าที่เลือกไว้เดิม
 			var action = '${empty action ? "" : action}';
 			if (action === 'Add') {
 				$inputs.val('');
 				$('#date_from_hidden, #date_from, #date_to, #date_to_hidden').val('');
+				$('#amount, #amount_hidden').val(0);
 			}
 
 			$inputs.daterangepicker({
@@ -1510,7 +1513,7 @@ $(() => {
 			});
 		}
 
-		// Edit: ปีตามวันที่ของใบเดิม แล้วล็อกไว้ (1 ใบอยู่ในปีเดียว)
+		// Edit: ปีตามวันที่ของใบเดิม ไม่ให้เปลี่ยนปี
 		if (isEdit) {
 			var leaveYear = moment(leave.startDate, 'MMM D, Y').year();
 			$checkbox.prop('checked', String(leaveYear) === $buttons.eq(1).text());
@@ -1664,6 +1667,11 @@ function doSubmit() {
 				window.opener.location.reload();
 			}
 			var savedParam = (action == 'Add') ? 'saved=add' : 'saved=edit';
+			// ลาปีหน้า ไปหน้า My Leave ของปีนั้น
+			if ($('#nextYearLeave').is(':checked')) {
+				var leaveYear = moment($('#date_from').val(), 'DD MMM YYYY').year();
+				savedParam += '&startdate=01-01-' + leaveYear + '&enddate=31-12-' + leaveYear;
+			}
 			var separator = (res.url.indexOf('?') === -1) ? '?' : '&';
 			window.location.href = res.url + separator + savedParam;
 		})

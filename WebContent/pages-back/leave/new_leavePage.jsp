@@ -710,7 +710,8 @@ $(function () {
 	leaveTypes = JSON.parse('${leaveType}');
 	let leaveCheck = [${leave1Check},${leave2Check},${leave3Check},'','',${leave6Check}];
 	for (let i = 0; i < leaveTypes.length; i++) {
-		if (${hideLeave6} && leaveTypes[i].id == '6') continue; // hide after 31-12-2026
+		// if (${hideLeave6} && leaveTypes[i].id == '6') continue; // hide after 31-12-2026
+		if (leaveTypes[i].id == '6') continue; // ยกเลิกลาพักร้อนที่เหลือจากปีก่อน
 		if (leaveTypes[i].id == '1' || leaveTypes[i].id == '2' || leaveTypes[i].id == '3' || leaveTypes[i].id == '6') {
 			if (leaveTypes[i].id == '6') {
 				if (leaveCheck[i] == '1') {
