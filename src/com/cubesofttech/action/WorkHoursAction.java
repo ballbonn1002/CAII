@@ -106,6 +106,7 @@ public class WorkHoursAction extends ActionSupport {
 		return map;
 	}
 
+	/** เปิดหน้าลงเวลา (เว็บ, ลงย้อนหลัง, LINE LIFF) และออก token ให้หน้านั้น */
 	public String init() {
 		try {
 			User ur = (User) request.getSession().getAttribute("onlineUser");
