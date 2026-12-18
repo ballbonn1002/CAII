@@ -1460,3 +1460,5 @@ INSERT INTO `authorized_object` (`authorized_object_id`, `name`, `description`, 
 VALUES
 ('line.cubetoken.view', 'line.cubetoken.view', 'เห็นการ์ด My Cube Token หน้า Home ใน LINE LIFF', '1', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, '10'),
 ('line.ranking.view', 'line.ranking.view', 'เห็น My rank และการ์ด Cube Token Ranking หน้า Home ใน LINE LIFF', '1', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, '10');
+
+-- PROD 18 DEC 2026
