@@ -1767,9 +1767,11 @@ public class CubeTokenService {
 		}
 
 		// ========================================
-		// ลาพักร้อน
+		// ลาล่วงหน้า: ทุกประเภทยกเว้นลาป่วย (leave_type_id 3) และขาดงาน (leave_type_id 4 ลาโดยไม่แจ้ง)
+		// ยื่นล่วงหน้าอย่างน้อย 5 วันทำการ = ไม่หัก
+		// (ตามเงื่อนไข "ลาป่วย, ลาล่วงหน้า < 5 วัน" ใน token_action_point id 6)
 		// ========================================
-		if ("1".equals(leave.getLeaveTypeId())) {
+		if (!"3".equals(leave.getLeaveTypeId()) && !"4".equals(leave.getLeaveTypeId())) {
 
 			if (leave.getTimeCreate() == null || leave.getStartDate() == null) {
 
@@ -1785,13 +1787,13 @@ public class CubeTokenService {
 
 				int businessDays = countBusinessDays(requestDate, leaveStartDate);
 
-				log.info("Annual leave ID: " + leave.getLeaveId() + ", requestDate: " + requestDate
+				log.info("Leave ID: " + leave.getLeaveId() + ", type: " + leave.getLeaveTypeId() + ", requestDate: " + requestDate
 						+ ", leaveStartDate: " + leaveStartDate + ", advance business days: " + businessDays);
 
 				// ลาล่วงหน้าอย่างน้อย 5 วันทำการ
 				if (businessDays >= 5) {
 
-					log.info("Annual leave was requested at least 5 business days "
+					log.info("Leave was requested at least 5 business days "
 							+ "in advance. No token deduction will be made. " + "Leave ID: " + leave.getLeaveId());
 
 					return;

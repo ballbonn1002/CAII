@@ -2231,9 +2231,6 @@ public class LeaveAction extends ActionSupport {
 			leave.setUserUpdate(onlineUser.getId());
 			leaveDAO.save(leave);
 			log.debug(leave);
-			
-			cubeTokenService.deductUserCubeTokenForLeave(leave.getUserId(), leave);
-			
 			notifyLeaveStatusChange(leave, oldStatus, status, onlineUser.getId());
 			return SUCCESS;
 		} catch (Exception e) {

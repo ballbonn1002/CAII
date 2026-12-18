@@ -1460,3 +1460,8 @@ INSERT INTO `authorized_object` (`authorized_object_id`, `name`, `description`, 
 VALUES
 ('line.cubetoken.view', 'line.cubetoken.view', 'เห็นการ์ด My Cube Token หน้า Home ใน LINE LIFF', '1', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, '10'),
 ('line.ranking.view', 'line.ranking.view', 'เห็น My rank และการ์ด Cube Token Ranking หน้า Home ใน LINE LIFF', '1', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, '10');
+
+-- 17/12/2026 Max: rename Deduction Rate "Leave" (token_action_point id 6) from 'ลา' to 'ลาป่วย, ลาล่วงหน้า < 5 วัน' in 'token_action_point' table
+UPDATE `token_action_point`
+SET `action_point_name_th` = 'ลาป่วย, ลาล่วงหน้า < 5 วัน', `time_update` = NOW()
+WHERE `action_point_id` = 6;
