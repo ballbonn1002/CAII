@@ -6,10 +6,10 @@
 <fmt:setLocale value="en_US" />
 <fmt:setTimeZone value="Asia/Bangkok" />
 
-<%-- Hide leave type 6 (ลาพักร้อนที่เหลือ) after 31-12-2026 --%>
+<%-- ยกเลิกลาพักร้อนที่เหลือจากปีก่อน (leave type 6) : ซ่อนการ์ดสรุปยอดตลอด (เดิมซ่อนหลัง 31-12-2026) --%>
 <c:set var="now" value="<%=new java.util.Date()%>" />
 <fmt:formatDate value="${now}" pattern="yyyyMMdd" var="today_ymd" />
-<c:set var="hideLeave6" value="${today_ymd > '20261231'}" />
+<c:set var="hideLeave6" value="${true}" />
 
 <!--begin::Main-->
 <div class="app-main flex-column flex-row-fluid">
@@ -157,7 +157,7 @@
 													<c:set var="leaveWA2" value="${empty LeaveWAnumT2 ? 0 : LeaveWAnumT2}" />
 													<c:if test="${(leaveWA1 + leaveWA2) > 0}">
 													    <span class="badge badge-sm badge-warning ms-1">
-													        <fmt:formatNumber type="number" pattern="#.##" value="${leaveWA1}" />+<fmt:formatNumber type="number" pattern="#.##" value="${leaveWA2}" />
+													        <c:if test="${leaveWA1 > 0}"><fmt:formatNumber type="number" pattern="#.##" value="${leaveWA1}" /></c:if><c:if test="${leaveWA1 > 0 && leaveWA2 > 0}">+</c:if><c:if test="${leaveWA2 > 0}"><fmt:formatNumber type="number" pattern="#.##" value="${leaveWA2}" /></c:if>
 													    </span>
 													</c:if>
 												</div>

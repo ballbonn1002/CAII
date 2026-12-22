@@ -203,7 +203,7 @@
 													<c:set var="leaveWA2" value="${empty LeaveWAnumT2 ? 0 : LeaveWAnumT2}" />
 													<c:if test="${(leaveWA1 + leaveWA2) > 0}">
 													    <span class="badge badge-sm badge-warning ms-1">
-													        <fmt:formatNumber type="number" pattern="#.##" value="${leaveWA1}" />+<fmt:formatNumber type="number" pattern="#.##" value="${leaveWA2}" />
+													        <c:if test="${leaveWA1 > 0}"><fmt:formatNumber type="number" pattern="#.##" value="${leaveWA1}" /></c:if><c:if test="${leaveWA1 > 0 && leaveWA2 > 0}">+</c:if><c:if test="${leaveWA2 > 0}"><fmt:formatNumber type="number" pattern="#.##" value="${leaveWA2}" /></c:if>
 													    </span>
 													</c:if>
 												</div>
@@ -212,6 +212,7 @@
 										</div>
 									</div>
 
+									<%-- ยกเลิกลาพักร้อนที่เหลือจากปีก่อน (leave type 6) : ซ่อนการ์ดสรุปยอด
 									<!-- ลาพักร้อนที่เหลือ -->
 									<div class="col-6 col-md-4 col-xl-3">
 										<div class="d-flex align-items-center">
@@ -239,6 +240,7 @@
 											</div>
 										</div>
 									</div>
+									--%>
 
 									<!-- ลาป่วย -->
 									<div class="col-6 col-md-4 col-xl-3">
