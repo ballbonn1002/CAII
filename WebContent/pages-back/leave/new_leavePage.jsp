@@ -709,9 +709,12 @@ $(function () {
 	var leaveTypes;
 	leaveTypes = JSON.parse('${leaveType}');
 	let leaveCheck = [${leave1Check},${leave2Check},${leave3Check},'','',${leave6Check}];
+	// Edit ใบลาเก่าที่เป็นประเภท 6 ต้องคงตัวเลือกไว้ ไม่งั้นไม่มีประเภทลาให้เลือกและกดบันทึกไม่ได้ (Add ยังซ่อนเหมือนเดิม)
+	const editLeaveForType = ${action == 'Edit' && not empty leave ? leave : 'null'};
+	const keepLeave6 = editLeaveForType != null && String(editLeaveForType.leaveTypeId) === '6';
 	for (let i = 0; i < leaveTypes.length; i++) {
 		// if (${hideLeave6} && leaveTypes[i].id == '6') continue; // hide after 31-12-2026
-		if (leaveTypes[i].id == '6') continue; // ยกเลิกลาพักร้อนที่เหลือจากปีก่อน
+		if (leaveTypes[i].id == '6' && !keepLeave6) continue; // ยกเลิกลาพักร้อนที่เหลือจากปีก่อน (เหลือไว้แค่ตอน Edit ใบเดิม)
 		if (leaveTypes[i].id == '1' || leaveTypes[i].id == '2' || leaveTypes[i].id == '3' || leaveTypes[i].id == '6') {
 			if (leaveTypes[i].id == '6') {
 				if (leaveCheck[i] == '1') {
@@ -769,7 +772,7 @@ $(function () {
 
 	const leave6Container = $('#label_lt_6'); //ลาพักร้อนที่เหลือจากปีก่อน
 	if (leave6Container.length) { // validate #label_lt_6
-		if (month <= 2) { // if Jan, Feb, Mar : display "ลาพักร้อนที่เหลือจากปีก่อน"
+		if (keepLeave6 || month <= 2) { // if Jan, Feb, Mar (หรือ Edit ใบเดิมประเภท 6) : display "ลาพักร้อนที่เหลือจากปีก่อน"
 			leave6Container.show();
 		} else {
 			leave6Container.hide();
@@ -1231,6 +1234,9 @@ $(() => {
 			leaveTypeRadios.prop('checked', false); // nextYearLeave onChange : uncheck radio leave type
 		}
 
+		// Edit ใบเดิมประเภท 6 : ห้ามซ่อน/ยกเลิกการเลือกประเภทนี้ตามเดือน
+		const keepLeave6 = action === 'Edit' && leave != null && String(leave.leaveTypeId) === '6';
+
 		$('#lt_hidden').val('');
 		if (isNextYear) {
 			leaveTypeRadios.prop('disabled', false); // if nextYearLeave = true : ignore quota : radio leave type = enable all
@@ -1247,7 +1253,7 @@ $(() => {
 
 			// if nextYearLeave = false : control visibility by month logic
 			if (leave6Container.length) {
-				if (serverMonth > 3) { // after มี.ค.
+				if (serverMonth > 3 && !keepLeave6) { // after มี.ค.
 					leave6Container.hide();
 					$('#lt_6').prop('checked', false);
 					//console.log("Leave ID 6: HIDE (Reverted to month check > 2)");
