@@ -109,6 +109,9 @@ public class WorkHoursAction extends ActionSupport {
 	/** เปิดหน้าลงเวลา (เว็บ, ลงย้อนหลัง, LINE LIFF) และออก token ให้หน้านั้น */
 	public String init() {
 		try {
+			
+			log.debug("init TOKEN version. 18 DEC 2026");
+			
 			User ur = (User) request.getSession().getAttribute("onlineUser");
 			String logonUser = ur.getId();
 			request.setAttribute("logonUser", logonUser);

@@ -1467,3 +1467,6 @@ VALUES
 UPDATE `token_action_point`
 SET `action_point_name_th` = 'ลาป่วย, ลาล่วงหน้า < 5 วัน', `time_update` = NOW()
 WHERE `action_point_id` = 6;
+
+-- PROD 22 DEC 2026
+
