@@ -869,7 +869,7 @@ $(() => {
 			
 			// Render existing files (read-only) — แหล่งข้อมูลจริง: table file (page='leave')
 			lfLoadExisting(${fileLeaveList});
-			lfRenderExistingReadonly('exitingFilePreviewContainer');
+			lfRenderExistingReadonly('exitingFilePreviewContainer', { deleteAfterApproved: leave.leaveStatusId.toString() == '1' });
 		    $('#submitBtn').addClass('d-none');
 		    
 		    // Hide afterFile button unless status is Approved (1)
@@ -1156,6 +1156,10 @@ $(() => {
 		$('#status').val(leave.leaveStatusId).change();
 		$('#lt_' + leave.leaveTypeId).prop('checked', 'checked');
 		$('#halfDay').val(leave.halfDay).change();
+		// .change() ด้านบนล้างชั่วโมงเป็น 0 -> คำนวณใหม่จากเวลาเริ่ม-สิ้นสุด (เฉพาะใบที่ยังแก้ไขได้)
+		if (leave.halfDay === '3' && leave.leaveStatusId.toString() === '0') {
+			$('#time_to').trigger('change');
+		}
 		$('#approver').val(leave.apprUserId).change();
 	}
 	/* End Leave Edit init */
@@ -1294,9 +1298,25 @@ function userOnChange() {
 		success: function (data) {
 			//console.log(data);
 			var dataObj = JSON.parse(data);
-			$("#approver option[value != 'admin']").remove();
-			$('#approver').append(dataObj.option)
-			$("#approver").val(dataObj.approverId).change();
+			// ล้างตัวเลือกเดิมก่อน กัน admin ถูก append ซ้ำ แล้วใส่ แอดมิน 1 ตัว คู่กับหัวหน้าของผู้ลา
+			var $approver = $('#approver');
+			$approver.empty().append('<option value="admin">แอดมิน</option>');
+			if (dataObj.approverId && dataObj.approverId !== 'admin') {
+				$approver.append(dataObj.option);
+			}
+			// หน้า Edit และผู้ลาคนเดิม -> แสดงผู้อนุมัติที่บันทึกไว้ ไม่ใช่หัวหน้าปัจจุบัน (กันกดบันทึกแล้วทับค่าเดิม)
+			var editLeave = ${action == 'Edit' && not empty leave ? leave : 'null'};
+			var approverId = dataObj.approverId || 'admin';
+			if (editLeave && editLeave.apprUserId && String(editLeave.userId).toLowerCase() === String(userId).toLowerCase()) {
+				approverId = editLeave.apprUserId;
+				var hasSaved = $approver.find('option').filter(function () { return this.value === approverId; }).length > 0;
+				if (!hasSaved) {
+					// ผู้อนุมัติเดิมไม่ใช่แอดมินหรือหัวหน้าปัจจุบัน -> เพิ่มเป็นตัวเลือก ใช้ชื่อจากรายการผู้ใช้
+					var savedName = $('#user option').filter(function () { return this.value === approverId; }).first().text() || approverId;
+					$approver.append($('<option>').val(approverId).text(savedName));
+				}
+			}
+			$approver.val(approverId).change();
 		}
 	})
 
@@ -1877,10 +1897,14 @@ function lfPaint(containerId, opts) {
 		(function (ex) {
 			if (LeaveFiles.deleted.indexOf(ex.fileId) !== -1) return;
 			c.appendChild(lfMakeItem(ex.name + (ex.type || ''), 'preview_File?id=' + ex.fileId, function () {
+				if (opts.deleteAfterApproved) {
+					lfConfirmDeleteAfterApproved(ex);
+					return;
+				}
 				LeaveFiles.deleted.push(ex.fileId);
 				lfSyncInput();
 				lfRenderAll();
-			}, !!opts.readonly));
+			}, !!opts.readonly && !opts.deleteAfterApproved)); // ใบที่ Approved แล้ว ปุ่มถังขยะของไฟล์เดิมต้องกดได้
 		})(LeaveFiles.existing[i]);
 	}
 	for (var j = 0; j < LeaveFiles.pending.length; j++) {
@@ -1908,8 +1932,25 @@ function lfRenderAll() {
 	lfPaint('filePreviewContainer', {});
 }
 
-function lfRenderExistingReadonly(containerId) {
-	lfPaint(containerId, { readonly: true });
+function lfRenderExistingReadonly(containerId, opts) {
+	lfPaint(containerId, $.extend({ readonly: true }, opts || {}));
+}
+
+// ใบลาที่ Approved แล้วไม่มีปุ่ม Submit : ลบไฟล์แนบเดิมได้ ต้องยืนยันก่อน แล้วส่งฟอร์มทันที (เหมือนตอนแนบไฟล์หลังอนุมัติ)
+function lfConfirmDeleteAfterApproved(ex) {
+	Swal.fire({
+		icon: 'warning',
+		title: 'ลบไฟล์แนบ',
+		text: 'ต้องการลบไฟล์ "' + ex.name + (ex.type || '') + '" ออกจากใบลานี้ใช่หรือไม่',
+		showCancelButton: true,
+		confirmButtonText: 'ลบไฟล์',
+		cancelButtonText: 'ยกเลิก'
+	}).then(function (result) {
+		if (!result.isConfirmed) return;
+		LeaveFiles.deleted.push(ex.fileId);
+		lfSyncInput();
+		doSubmit();
+	});
 }
 
 function lfDup(file) {
