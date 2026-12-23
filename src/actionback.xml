@@ -1308,10 +1308,8 @@
 			<result name="success" type="tiles">demoHolidayAdd</result>
 		</action>
 
-		<action name="holiday_edit"
-			class="com.cubesofttech.action.HolidayAction" method="Edit">
-			<result name="success" type="tiles">holiday_edit</result>
-			<result name="error">/index.jsp</result>
+		<action name="holiday_edit_demo">
+    		<result name="success" type="tiles">holiday_edit_demo</result>
 		</action>
 
 		<action name="UpdateHoliday"

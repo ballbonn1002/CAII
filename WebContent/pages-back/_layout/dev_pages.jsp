@@ -322,6 +322,7 @@ pageEncoding="UTF-8"%>
 					<div class="card-body">
 						<div class="d-flex flex-wrap gap-4">
 							<a href="intern_review" class="btn btn-light-primary d-inline-flex align-items-center px-6 py-3">Intern Review</a>
+							<a href="holiday_edit_demo" class="btn btn-light-info d-inline-flex align-items-center px-6 py-3">Holiday_Edit</a>
 						</div>
 					</div>
 				</div>

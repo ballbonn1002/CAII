@@ -1036,5 +1036,12 @@
 		<put-attribute name="body"
 			value="/pages-back/unit_master/unit_master_list.jsp" />
 	</definition>
+	
+	<!-- Holiday-Edit -->
+	<definition name="holiday_edit_demo" extends="baseLayout">
+		<put-attribute name="title" value="Holiday_edit" />
+		<put-attribute name="body"
+			value="/pages-back/holiday_edit_demo/holiday_edit.jsp" />
+	</definition>
 
 </tiles-definitions>

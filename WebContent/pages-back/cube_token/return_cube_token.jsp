@@ -461,7 +461,7 @@
 												data-field="monthlyCubeToken"> - </span> <span
 												class="fs-4 fw-bold text-primary text-center"> This Month's Score
 											</span> <span class="fs-6 fw-semibold text-gray-600">
-												คะแนนสะสมของปีนี้ <span class="d-none"
+												คะแนนสะสมของเดือนนี้ <span class="d-none"
 												id="yearlyCubeToken-year">2026</span>
 											</span>
 										</div>
@@ -976,8 +976,7 @@
 								<!--begin::Reward Section-->
 								<div class="mb-8">
 
-									<label for="rewardTokenAmount" class="required form-label">Input
-										Reward</label>
+									<label for="rewardTokenAmount" class="required form-label">Input Reward</label>
 
 									<!--begin::Token Input-->
 									<div class="input-group">

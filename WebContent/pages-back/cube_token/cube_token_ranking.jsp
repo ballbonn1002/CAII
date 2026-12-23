@@ -62,11 +62,6 @@
 	border-color: var(--bs-primary) !important;
 }
 
-.symbol-group .symbol {
-	/* margin-right: -0.5rem !important; */
-	
-}
-
 .responsive-button:hover i {
 	color: var(--bs-white) !important;
 }
@@ -130,73 +125,109 @@
 	background: linear-gradient(135deg, #ed9138, #d85d00);
 }
 
-.token-podium .podium-avatar-small {
-	width: clamp(35px, 6vw, 80px);
-	height: clamp(35px, 6vw, 80px);
+/* ถ้วยรางวัล */
+.token-podium .podium-card svg {
+    display: block;
+    width: min(100%, clamp(56px, 11.5vw, 108px));
+    height: auto;
+    overflow: hidden;
 }
 
-.token-podium .podium-name {
-	font-size: clamp(9px, 1.2vw, 16px);
+/* ถ้วยทอง */
+.token-podium .podium-card.rank-1 svg {
+    width: min(100%, clamp(75px, 15vw, 150px));
 }
 
-.token-podium .podium-id {
-	font-size: clamp(8px, 1vw, 14px);
+/* ถ้วยเงิน */
+.token-podium .podium-card.rank-2 svg {
+    width: min(100%, clamp(65px, 13vw, 130px));
 }
 
-.token-podium .podium-card {
-	border-radius: clamp(6px, 1vw, 12px);
+/* ถ้วยทองแดง */
+.token-podium .podium-card.rank-3 svg {
+    width: min(100%, clamp(55px, 12vw, 120px));
 }
 
-.token-podium .podium-card.rank-1 {
-	height: clamp(180px, 25vw, 385px);
+/* คะแนนใต้ถ้วย */
+.token-podium .podium-card .podium-token {
+    font-size: clamp(14px, 1.6vw, 20px);
+    line-height: 1.35;
+    min-width: 3.6em;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    padding: 0 .4em;
+    border-radius: .35rem;
 }
 
-.token-podium .podium-card.rank-2 {
-	height: clamp(150px, 20vw, 295px);
+/* กำหนดสีประจำอันดับ */
+.token-podium [id="1stPlace"] {
+    --rank-color: linear-gradient(135deg, #FFDC4F, #FEA000);
 }
 
-.token-podium .podium-card.rank-3 {
-	height: clamp(140px, 18vw, 255px);
+.token-podium [id="2ndPlace"] {
+    --rank-color: linear-gradient(135deg, #D8E0E9, #9CAABB);
 }
 
-.token-podium .podium-token {
-	font-size: clamp(28px, 4vw, 64px);
+.token-podium [id="3rdPlace"] {
+    --rank-color: linear-gradient(135deg, #EB9540, #CC5400);
 }
 
-.token-podium .podium-label {
-	font-size: clamp(10px, 1.3vw, 18px);
+/* ยกเลิกกรอบวงกลมเดิม */
+.token-podium [id$="Place"] .symbol {
+    border: none !important;
 }
 
-.symbol.rank-1 {
-	border: 4px solid rgba(255, 217, 75, 1) !important;
+/* สีพื้นหลังและตัวอักษร */
+.token-podium [id$="Place"] .symbol .symbol-label {
+    background: var(--rank-color) !important;
+    color: #ffffff !important;
+    font-weight: 500 !important;
+    border-radius: 50% !important;
 }
 
-.symbol.rank-1 .symbol-label {
-	background-color: rgba(255, 248, 221, 1) !important;
-	color: var(--bs-text-warning) !important;
+/* กำหนดขนาดวงกลมตามพื้นที่แต่ละอันดับ */
+.token-podium .col-4 {
+    container-type: inline-size;
 }
 
-.symbol.rank-2 {
-	border: 4px solid var(--bs-text-gray-700) !important;
+/* ===== กรณีมีผู้ใช้อันดับร่วม ===== */
+
+.token-podium .symbol-group {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: nowrap;
 }
 
-.symbol.rank-2 .symbol-label {
-	background-color: var(--bs-border-color) !important;
-	color: var(--bs-text-gray-700) !important;
+/* กำหนดขนาดวงกลมอันดับร่วม */
+.token-podium [id$="Place"] .symbol-group .symbol .symbol-label,
+.token-podium [id$="Place"] .symbol-group .symbol img {
+    width: min(68px, 28cqi) !important;
+    height: min(68px, 28cqi) !important;
+    font-size: clamp(10px, 9cqi, 24px) !important;
+    border: 2px solid var(--bs-body-bg, #fff) !important;
+    border-radius: 50% !important;
+    box-sizing: border-box;
 }
 
-[data-bs-theme="dark"] .symbol.rank-2 .symbol-label {
-	background-color: #efefef !important;
+/* ยกเลิกระยะห่างเดิมของ Metronic */
+.token-podium .symbol-group .symbol {
+    margin: 0 !important;
 }
 
-.symbol.rank-3 {
-	border: 4px solid var(--bs-orange) !important;
+/* ทำให้วงกลมซ้อนกัน */
+.token-podium .symbol-group .symbol + .symbol {
+    margin-left: max(-12px, -5cqi) !important;
 }
 
-.symbol.rank-3 .symbol-label {
-	background-color: rgba(255, 239, 223, 1) !important;
-	color: rgba(253, 126, 20, 1) !important;
+.token-podium [id$="Place"] .symbol .symbol-label,
+.token-podium [id$="Place"] .symbol img {
+    width: min(68px, 50cqi) !important;
+    height: min(68px, 50cqi) !important;
+    font-size: min(24px, 18cqi) !important;
+    object-fit: cover;
 }
+
 
 .rank-label.rank-3 {
 	position: absolute;
@@ -242,37 +273,27 @@
 	--bs-gutter-x: 3rem !important;
 }
 
-/* Mobile */
-@media ( max-width : 767.98px) {
-	.symbol.rank-1 {
-		border: 2px solid rgba(255, 217, 75, 1) !important;
-	}
-	.symbol.rank-2 {
-		border: 2px solid var(--bs-text-gray-700) !important;
-	}
-	.symbol.rank-3 {
-		border: 2px solid var(--bs-orange) !important;
-	}
-	.card-toolbar {
-		width: 100%;
-	}
-	.truncatable {
-		display: inline-block !important;
-		max-width: 110px;
-	}
-}
+/* ===== Trophy Responsive Mobile ===== */
+@media (max-width: 767.98px) {
 
-/* Tablet */
-@media ( min-width : 768px) and (max-width: 991.98px) {
-	.symbol.rank-1 {
-		border: 2px solid rgba(255, 217, 75, 1) !important;
-	}
-	.symbol.rank-2 {
-		border: 2px solid var(--bs-text-gray-700) !important;
-	}
-	.symbol.rank-3 {
-		border: 2px solid var(--bs-orange) !important;
-	}
+    /* ถ้วยทอง */
+    .token-podium .podium-card.rank-1 img {
+        width: 100% !important;
+        height: auto;
+    }
+
+    /* ถ้วยเงิน */
+    .token-podium .podium-card.rank-2 img {
+        width: 85% !important;
+        height: auto;
+    }
+
+    /* ถ้วยทองแดง */
+    .token-podium .podium-card.rank-3 img {
+        width: 75% !important;
+        height: auto;
+    }
+
 }
 
 /* ===== Redeem reward card (same as privilege.jsp) ===== */
@@ -283,6 +304,23 @@
 
 .bg-dark-light {
 	background-color: var(--bs-dark-light) !important;
+}
+
+.token-podium .text-center:has(> .podium-name) {
+    order: -1;
+    margin-bottom: 16px !important;
+}
+
+/* รูปแบบชื่อ User */
+.token-podium .podium-name {
+    font-size: 14px;
+    font-weight: 500 !important;
+    text-align: center;
+}
+
+/* ซ่อนรหัสพนักงาน */
+.token-podium [id$="EmployeeId"] {
+    display: none;
 }
 
 .redeem-btn {
@@ -626,16 +664,21 @@
 							<span class="text-gray-600 mt-4"> Loading... </span>
 						</div>
 
-						<div class="token-podium d-none"
-							style="max-width: 1500px; margin: 0 auto;">
+						<div class="token-podium d-none mw-750px mx-auto">
 
-							<div
-								class="row align-items-end justify-content-center gx-2 gx-md-10">
+							<div class="row align-items-end justify-content-center gx-0">
 
 								<!-- Rank 2 -->
 								<div class="col-4">
 									<div class="d-flex flex-column align-items-center">
 
+										<div class="text-center mb-2 mb-md-3">
+											<div class="fw-medium text-gray-900 podium-name text-wrap"
+												id="2ndPodiumName"></div>
+
+											<div class="text-gray-600 fw-normal" id="2ndEmployeeId"></div>
+										</div>
+										
 										<div
 											class="d-flex justify-content-center align-items-center w-100">
 											<div id="2ndPlace">
@@ -646,53 +689,40 @@
 											</div>
 										</div>
 
+										 <div class="w-100 podium-card rank-2 d-flex flex-column align-items-center">
 
-										<div class="text-center mb-2 mb-md-3">
-											<div class="fw-medium text-gray-900 podium-name text-wrap"
-												id="2ndPodiumName"></div>
-
-											<div class="text-gray-600 fw-normal" id="2ndEmployeeId"></div>
-										</div>
-
-										<div class="w-100 podium-card rank-2 rounded-4"
-											style="background: linear-gradient(180deg, rgba(216, 224, 233, 1), rgba(156, 170, 187, 1));">
-
-											<div
-												class="h-100 d-flex flex-column align-items-center gap-md-1 gap-lg-2 mt-4 mt-lg-10">
-
-												<div class="position-relative">
-
-													<i class="ki-duotone ki-medal-star text-white"
-														style="font-size: clamp(5.25rem, 10vw, 80px);"> <span
-														class="path1"> </span> <span class="path2"></span> <span
-														class="path3"></span> <span class="path4"></span>
-													</i> <span class="fw-bold fs-8 rank-label rank-2"
-														id="2ndRankDisplay"> 2 </span>
-												</div>
-
-												<div class="d-flex flex-column align-items-center">
-													<span
-														class="text-center align-bottom  podium-token fw-bold text-white"
-														id="2ndToken">0</span> <span
-														class="text-white fw-semibold podium-label">Cube
-														Token</span>
-													<!-- <div class="d-flex align-items-end text-white fw-bold podium-token">101</div>
-
-													<div class="text-white fw-semibold podium-label">Cube
-														Token</div> -->
-												</div>
-
-											</div>
-										</div>
-
+								            <span class="visually-hidden">
+								                อันดับที่ <span id="2ndRankDisplay">2</span>
+								            </span>
+								
+								            <img
+								                src="${pageContext.request.contextPath}/assets/media/cube-token/silver.png"
+											    alt="Silver Trophy"
+											    class="img-fluid w-100px w-md-125px w-lg-150px">
+								                
+								
+								            <!-- คะแนน Token -->
+								            <span id="2ndToken"
+								                  class="podium-token token-podium-card rank-2 fw-bold text-center mt-2">
+								                0
+								            </span>
+								
+								        </div>
 									</div>
 								</div>
-
 
 								<!-- Rank 1 -->
 								<div class="col-4">
 									<div class="d-flex flex-column align-items-center">
-
+										
+										<div class="text-center mb-2 mb-md-3">
+								            <div class="fw-medium text-gray-900 podium-name text-wrap"
+								                 id="1stPodiumName"></div>
+								
+								            <div class="text-gray-600 fw-normal d-none"
+								                 id="1stEmployeeId"></div>
+								        </div>
+								        
 										<div
 											class="d-flex justify-content-center align-items-center w-100"
 											id="1stPlace">
@@ -702,42 +732,25 @@
 													style="color: rgba(246, 192, 0, 1);">-</div>
 											</div>
 										</div>
+										
 
-										<div class="text-center mb-2 mb-md-3">
-											<div class="fw-semibold text-gray-900 podium-name text-wrap"
-												id="1stPodiumName"></div>
+										<div class="w-100 podium-card rank-1 d-flex flex-column align-items-center">
 
-											<div class="text-gray-600 fs-6" id="1stEmployeeId"></div>
+										    <span class="visually-hidden">
+										        อันดับที่ <span id="1stRankDisplay">1</span>
+										    </span>
+										
+										    <img
+										        src="${pageContext.request.contextPath}/assets/media/cube-token/gold.png"
+											    alt="Gold Trophy"
+											    class="img-fluid w-125px w-md-150px w-lg-200px">
+										
+										    <span id="1stToken"
+										          class="podium-token token-podium-card rank-1 fw-bold text-center mt-2">
+										        0
+										    </span>
+										
 										</div>
-
-										<div class="w-100 podium-card rank-1 rounded-4"
-											style="background: linear-gradient(180deg, rgba(255, 220, 79, 1), rgba(254, 160, 0, 1));">
-
-											<div
-												class="h-100 d-flex flex-column align-items-center gap-3 gap-lg-6 mt-5 mt-md-10">
-
-												<div class="position-relative">
-
-													<i class="ki-duotone ki-medal-star text-white"
-														style="font-size: clamp(6rem, 10vw, 120px);"> <span
-														class="path1"> </span> <span class="path2"></span> <span
-														class="path3"></span> <span class="path4"></span>
-													</i> <span class="fw-bold fs-7 rank-label rank-1"
-														id="1stRankDisplay"> 1 </span>
-												</div>
-
-												<div class="d-flex flex-column align-items-center mt-xl-3">
-													<div
-														class="d-flex align-items-end text-white fw-bold podium-token"
-														id="1stToken">0</div>
-
-													<div class="text-white fw-semibold podium-label">Cube
-														Token</div>
-												</div>
-
-											</div>
-										</div>
-
 									</div>
 								</div>
 
@@ -745,7 +758,14 @@
 								<!-- Rank 3 -->
 								<div class="col-4">
 									<div class="d-flex flex-column align-items-center">
-
+										<div class="text-center mb-2 mb-md-3">
+								            <div class="fw-medium text-gray-900 podium-name text-wrap"
+								                 id="3rdPodiumName"></div>
+								
+								            <div class="text-gray-600 fw-normal d-none"
+								                 id="3rdEmployeeId"></div>
+								        </div>
+								        
 										<div
 											class="d-flex justify-content-center align-items-center w-100"
 											id="3rdPlace">
@@ -756,43 +776,25 @@
 											</div>
 										</div>
 
-										<div class="text-center mb-2 mb-md-3">
-											<div class="fw-semibold text-gray-900 podium-name text-wrap"
-												id="3rdPodiumName"></div>
-
-											<div class="text-gray-600 fs-6" id="3rdEmployeeId"></div>
+										<div class="w-100 podium-card rank-3 d-flex flex-column align-items-center">
+										    <span class="visually-hidden">
+										        อันดับที่ <span id="3rdRankDisplay">3</span>
+										    </span>
+										
+										    <img
+										        src="${pageContext.request.contextPath}/assets/media/cube-token/bronze.png"
+											    alt="Bronze Trophy"
+											    class="img-fluid w-125px w-md-120px w-lg-150px">
+										
+										    <span id="3rdToken"
+										          class="podium-token token-podium-card rank-3 fw-bold text-center mt-2">
+										        0
+										    </span>
+										
 										</div>
-
-										<div class="w-100 podium-card rank-3 rounded-4"
-											style="background: linear-gradient(180deg, rgba(235, 149, 64, 1), rgba(204, 84, 0, 1));">
-
-											<div
-												class="h-100 d-flex flex-column align-items-center justify-content-center">
-
-												<div class="position-relative">
-
-													<i class="ki-duotone ki-medal-star text-white"
-														style="font-size: clamp(5.25rem, 10vw, 80px);"> <span
-														class="path1"> </span> <span class="path2"></span> <span
-														class="path3"></span> <span class="path4"></span>
-													</i> <span class="fw-bold fs-8 rank-label rank-3"
-														id="3rdRankDisplay"> 3 </span>
-												</div>
-
-
-												<div class="text-white fw-bold podium-token" id="3rdToken">0</div>
-
-												<div class="text-white fw-semibold podium-label">Cube
-													Token</div>
-
-											</div>
 										</div>
-
-									</div>
 								</div>
-
 							</div>
-
 						</div>
 
 						<div class="table-responsive mt-10"
